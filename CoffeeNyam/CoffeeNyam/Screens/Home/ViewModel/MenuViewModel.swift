@@ -29,6 +29,10 @@ class MenuViewModel: ObservableObject {
                  MenuItem(name: "Водка", price: 100, category: .drink),
                  MenuItem(name: "Егермейстер", price: 2000, category: .drink),
                  MenuItem(name: "Виски", price: 700, category: .drink),
+//                 MenuItem(name: "Егермейстер", price: 2000, category: .drink),
+//                 MenuItem(name: "Виски", price: 700, category: .drink),
+//                 MenuItem(name: "Егермейстер", price: 2000, category: .drink),
+//                 MenuItem(name: "Виски", price: 700, category: .drink),
         ]
         categories = [.coffee, .dessert, .drink]
     }

@@ -14,11 +14,18 @@ private struct SectionHeadersPreferenceKey: PreferenceKey {
     }
 }
 
+private struct RowHeightPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        let h = nextValue()
+        if h > 0 { value = h }
+    }
+}
 
 struct MenuPagerViewVertical: View {
     @StateObject var vm: MenuViewModel
     @State private var activeCategoryID: Int? = nil
-    @State private var viewportHeight: CGFloat = 0
+    @State private var rowHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -50,19 +57,16 @@ struct MenuPagerViewVertical: View {
                 VStack(spacing: 0) {
                     ForEach(categories, id: \.id) { category in
                         sectionHeader(category: category)
-                        LazyVStack(spacing: 12) {
-                            ForEach(grouped[category.id] ?? [], id: \.id) { item in
-                                MenuItemRow(item: item) { _ in }
-                                    .padding(.horizontal)
-                            }
-                        }
-                        .padding(.bottom, 24)
+                        grid(for: grouped[category.id] ?? [])
                     }
                     Spacer(minLength: 32)
                 }
                 .onPreferenceChange(SectionHeadersPreferenceKey.self) { positions in
                     updateActiveCategory(using: positions)
                 }
+            }
+            .onPreferenceChange(RowHeightPreferenceKey.self) { h in
+                if h > 0, abs(rowHeight - h) > 0.5 { rowHeight = h }
             }
             .transaction { $0.animation = nil }
             .coordinateSpace(name: "MenuScrollSpace")
@@ -93,6 +97,32 @@ struct MenuPagerViewVertical: View {
         }
     }
 
+
+    private func grid(for items: [MenuItem]) -> some View {
+        let columns = [
+            GridItem(.flexible(), spacing: 12),
+            GridItem(.flexible(), spacing: 12)
+        ]
+
+        return LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(items, id: \.id) { item in
+                MenuItemTile(item: item) { _ in }
+                    .aspectRatio(1, contentMode: .fit)
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.preference(
+                                key: RowHeightPreferenceKey.self,
+                                value: g.size.height
+                            )
+                        }
+                    )
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 24)
+    }
+
+
     private func headerID(for categoryID: Int) -> String { "HEADER_\(categoryID)" }
 
     @ViewBuilder
@@ -116,10 +146,44 @@ struct MenuPagerViewVertical: View {
 
     private func updateActiveCategory(using positions: [Int: CGFloat]) {
         guard !positions.isEmpty else { return }
-        let triggerY: CGFloat = 10
 
+        let baseTrigger: CGFloat = 10
+        let rowSpacing: CGFloat = 12   // тот же spacing, что в LazyVGrid
+
+        // Адаптивный порог для ПОСЛЕДНЕЙ секции
+        if let lastID = vm.categories.last?.id,
+           let lastY = positions[lastID],
+           Int(ceil(Double(vm.items.filter { $0.category.id == lastID }.count) / 2.0)) < 3
+        {
+            let itemsInLast = vm.items.filter { $0.category.id == lastID }.count
+            let rowsInLast = max(1, Int(ceil(Double(itemsInLast) / 2.0))) // 2 плитки в ряд
+            
+            var effectiveRows: CGFloat = 0
+            
+            switch rowsInLast {
+            case 1:
+                effectiveRows = 2
+            case 2:
+                effectiveRows = 1.5
+            default:
+                break
+            }
+
+            let rowH = max(rowHeight, 172) // fallback, если высота ещё не замерилась
+            let adaptiveTrigger = baseTrigger
+                                + effectiveRows * rowH
+                                + max(0, effectiveRows - 1) * rowSpacing
+            
+
+            if lastY <= adaptiveTrigger {
+                if activeCategoryID != lastID { withAnimation(nil) { activeCategoryID = lastID } }
+                return
+            }
+        }
+
+        // Базовая логика для остальных секций — «линия» у верха
         if let hit = positions
-            .filter({ $0.value <= triggerY })
+            .filter({ $0.value <= baseTrigger })
             .max(by: { $0.value < $1.value })?
             .key
         {
@@ -128,11 +192,10 @@ struct MenuPagerViewVertical: View {
         }
 
         if let nearest = positions
-            .min(by: { abs($0.value - triggerY) < abs($1.value - triggerY) })?
+            .min(by: { abs($0.value - baseTrigger) < abs($1.value - baseTrigger) })?
             .key
         {
             if activeCategoryID != nearest { withAnimation(nil) { activeCategoryID = nearest } }
         }
     }
-
 }
