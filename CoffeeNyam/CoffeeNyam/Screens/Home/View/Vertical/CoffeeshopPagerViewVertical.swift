@@ -22,10 +22,14 @@ private struct RowHeightPreferenceKey: PreferenceKey {
     }
 }
 
-struct MenuPagerViewVertical: View {
+struct CoffeeshopPagerViewVertical: View {
     @StateObject var vm: MenuViewModel
+    @EnvironmentObject var coordinator: Coordinator
     @State private var activeCategoryID: Int? = nil
     @State private var rowHeight: CGFloat = 0
+    let addToCart: (MenuItem) -> Void
+    let itemCart: (MenuItem, Int) -> Void
+    @Binding var itemsCart: [MenuItem: Int]
 
     var body: some View {
         NavigationStack {
@@ -106,7 +110,9 @@ struct MenuPagerViewVertical: View {
 
         return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(items, id: \.id) { item in
-                MenuItemTile(item: item) { _ in }
+                MenuItemTile(item: item, onAdd: { item in
+                    coordinator.presentedSheet = .menuTileDetails(tile: item)
+                }, addToCart: addToCart, itemCart: itemCart, itemsCart: $itemsCart)
                     .aspectRatio(1, contentMode: .fit)
                     .background(
                         GeometryReader { g in
@@ -148,9 +154,8 @@ struct MenuPagerViewVertical: View {
         guard !positions.isEmpty else { return }
 
         let baseTrigger: CGFloat = 10
-        let rowSpacing: CGFloat = 12   // тот же spacing, что в LazyVGrid
+        let rowSpacing: CGFloat = 12
 
-        // Адаптивный порог для ПОСЛЕДНЕЙ секции
         if let lastID = vm.categories.last?.id,
            let lastY = positions[lastID],
            Int(ceil(Double(vm.items.filter { $0.category.id == lastID }.count) / 2.0)) < 3
@@ -164,12 +169,12 @@ struct MenuPagerViewVertical: View {
             case 1:
                 effectiveRows = 2
             case 2:
-                effectiveRows = 1.5
+                effectiveRows = 1.25
             default:
                 break
             }
 
-            let rowH = max(rowHeight, 172) // fallback, если высота ещё не замерилась
+            let rowH = max(rowHeight, 172)
             let adaptiveTrigger = baseTrigger
                                 + effectiveRows * rowH
                                 + max(0, effectiveRows - 1) * rowSpacing
@@ -181,7 +186,6 @@ struct MenuPagerViewVertical: View {
             }
         }
 
-        // Базовая логика для остальных секций — «линия» у верха
         if let hit = positions
             .filter({ $0.value <= baseTrigger })
             .max(by: { $0.value < $1.value })?

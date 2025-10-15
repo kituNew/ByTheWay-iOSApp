@@ -6,12 +6,15 @@
 //
 
 enum ModalSheet: Identifiable {
-    case none
+    case menuTileDetails(tile: MenuItem)
+    case cartDetails
     
     var id: Int {
         switch self {
-        case .none:
+        case .menuTileDetails:
             return 0
+        case .cartDetails:
+            return 1
         }
     }
 }
