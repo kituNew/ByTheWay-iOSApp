@@ -10,6 +10,9 @@ import SwiftUI
 struct MenuItemTile: View {
     let item: MenuItem
     let onAdd: (MenuItem) -> Void
+    let addToCart: (MenuItem) -> Void
+    let itemCart: (MenuItem, Int) -> Void
+    @Binding var itemsCart: [MenuItem: Int]
 
     var body: some View {
         VStack(spacing: 8) {
@@ -42,14 +45,35 @@ struct MenuItemTile: View {
 
             HStack {
                 Spacer()
-                Button {
-                    onAdd(item)
-                } label: {
-                    Image(systemName: "plus.circle.fill").font(.title3)
+                if let i = itemsCart[item] {
+                    HStack {
+                        Button {
+                            itemCart(item, -1)
+                        } label: {
+                            Image(systemName: "minus.circle.fill").font(.title)
+                        }
+                        .buttonStyle(.plain)
+                        .opacity(item.available ? 1 : 0.35)
+                        
+                        Text(String(i))
+                        
+                        Button {
+                           itemCart(item, 1)
+                        } label: {
+                            Image(systemName: "plus.circle.fill").font(.title)
+                        }
+                        .buttonStyle(.plain)
+                        .opacity(item.available ? 1 : 0.35)
+                    }
+                } else {
+                    Button {
+                        addToCart(item)
+                    } label: {
+                        Image(systemName: "plus.circle.fill").font(.title)
+                    }
+                    .buttonStyle(.plain)
+                    .opacity(item.available ? 1 : 0.35)
                 }
-                .buttonStyle(.plain)
-                .opacity(item.available ? 1 : 0.35)
-                .disabled(!item.available)
             }
         }
         .padding(10)
@@ -58,6 +82,11 @@ struct MenuItemTile: View {
                 .fill(.background)
                 .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
         )
+        .onTapGesture {
+            if (item.available) {
+                onAdd(item)
+            }
+        }
     }
 
     private func price(_ minorUnits: Double) -> String {
