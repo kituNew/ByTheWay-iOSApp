@@ -122,7 +122,7 @@ struct CoffeeshopPagerViewVertical: View {
                     measuringAnchor
 
                     VStack(spacing: 0) {
-                        Spacer(minLength: 64)
+                        Spacer(minLength: promoHeightMeasured)
                         ForEach(categories, id: \.id) { category in
                             sectionHeader(category: category)
                             grid(for: grouped[category.id] ?? [])
@@ -350,7 +350,7 @@ struct CoffeeshopPagerViewVertical: View {
     private func updateActiveCategory(using positions: [Int: CGFloat]) {
         guard !positions.isEmpty else { return }
 
-        let baseTrigger: CGFloat = 64
+        let baseTrigger: CGFloat = promoHeightMeasured
         let rowSpacing: CGFloat = 12
 
         // short last section adaptation
