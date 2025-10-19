@@ -42,39 +42,46 @@ struct MenuItemTile: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
+            .padding(.leading, 8)
+            
             HStack {
-                Spacer()
-                if let i = itemsCart[item] {
-                    HStack {
+                HStack(spacing: 8) {
+                    if let i = itemsCart[item] {
                         Button {
-                            itemCart(item, -1)
-                        } label: {
-                            Image(systemName: "minus.circle.fill").font(.title)
-                        }
-                        .buttonStyle(.plain)
-                        .opacity(item.available ? 1 : 0.35)
-                        
-                        Text(String(i))
-                        
+                                itemCart(item, -1)
+                            } label: {
+                                Image(systemName: "minus.circle.fill").font(.title3) // чуть меньше
+                            }
+                            .buttonStyle(.plain)
+                            .opacity(item.available ? 1 : 0.35)
+
+                            Text("\(i)")
+                                .font(.headline)
+                                .monospacedDigit()
+                                .frame(minWidth: 22, alignment: .center) // резерв места
+                                .lineLimit(1)
+                                .layoutPriority(1)                       // не сжимать первым
+
+                            Button {
+                                itemCart(item, 1)
+                            } label: {
+                                Image(systemName: "plus.circle.fill").font(.title3)
+                            }
+                            .buttonStyle(.plain)
+                            .opacity(item.available ? 1 : 0.35)
+                    } else {
                         Button {
-                           itemCart(item, 1)
+                            addToCart(item)
                         } label: {
-                            Image(systemName: "plus.circle.fill").font(.title)
+                            Image(systemName: "plus.circle.fill").font(.title3)
                         }
                         .buttonStyle(.plain)
                         .opacity(item.available ? 1 : 0.35)
                     }
-                } else {
-                    Button {
-                        addToCart(item)
-                    } label: {
-                        Image(systemName: "plus.circle.fill").font(.title)
-                    }
-                    .buttonStyle(.plain)
-                    .opacity(item.available ? 1 : 0.35)
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            .frame(maxWidth: .infinity)
         }
         .padding(10)
         .background(

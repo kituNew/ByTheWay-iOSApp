@@ -12,5 +12,8 @@ struct MenuItem: Identifiable, Hashable {
     let name: String
     let price: Double
     let category: MenuCategory
+    let sizes: [MenuItemSize] = []
+    let imageURL: String = ""
+    let baseImageURL: String = ""
     var available: Bool = true
 }
