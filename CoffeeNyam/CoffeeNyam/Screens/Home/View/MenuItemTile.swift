@@ -2,8 +2,6 @@
 //  MenuItemTile.swift
 //  CoffeeNyam
 //
-//  Created by Zaitsev Vladislav on 08.10.2025.
-//
 
 import SwiftUI
 
@@ -14,90 +12,173 @@ struct MenuItemTile: View {
     let itemCart: (MenuItem, Int) -> Void
     @Binding var itemsCart: [MenuItem: Int]
 
+    var imageURL: URL? = nil
+
+    private let cardRadius: CGFloat = 20
+    private let imageRadius: CGFloat = 18
+
     var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.secondary.opacity(0.08))
-                Image(systemName: "cup.and.saucer.fill")
-                    .font(.title2)
-                    .opacity(0.4)
+        VStack(alignment: .leading) {
+            ZStack(alignment: .bottomTrailing) {
+                TileImage(imageURL: imageURL, cornerRadius: imageRadius)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(width: UIScreen.main.bounds.size.width * 0.4, height: UIScreen.main.bounds.size.width * 0.4)
+                    .aspectRatio(1, contentMode: .fit)
+
+                
+                if let count = itemsCart[item] {
+                    StepperCapsule(
+                        count: count,
+                        minus: { itemCart(item, -1) },
+                        plus: { itemCart(item, 1) },
+                        enabled: item.available
+                    )
+                    .padding(10)
+                } else {
+                    AddCircleButton(action: { addToCart(item) }, enabled: item.available)
+                        .padding(10)
+                }
             }
-            .frame(maxWidth: .infinity) // заполнить ширину ячейки
-            .aspectRatio(1, contentMode: .fit) // квадратная «картинка» внутри тайла
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-
-                Text(price(item.price))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-
+            .overlay(alignment: .topTrailing) {
                 if !item.available {
                     Text("Нет в наличии")
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.orange, in: Capsule())
+                        .foregroundStyle(.white)
+                        .padding(8)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 8)
+
+            Text(price(item.price))
+                .font(.title3.weight(.semibold))
             
-            HStack {
-                HStack(spacing: 8) {
-                    if let i = itemsCart[item] {
-                        Button {
-                                itemCart(item, -1)
-                            } label: {
-                                Image(systemName: "minus.circle.fill").font(.title3) // чуть меньше
-                            }
-                            .buttonStyle(.plain)
-                            .opacity(item.available ? 1 : 0.35)
-
-                            Text("\(i)")
-                                .font(.headline)
-                                .monospacedDigit()
-                                .frame(minWidth: 22, alignment: .center) // резерв места
-                                .lineLimit(1)
-                                .layoutPriority(1)                       // не сжимать первым
-
-                            Button {
-                                itemCart(item, 1)
-                            } label: {
-                                Image(systemName: "plus.circle.fill").font(.title3)
-                            }
-                            .buttonStyle(.plain)
-                            .opacity(item.available ? 1 : 0.35)
-                    } else {
-                        Button {
-                            addToCart(item)
-                        } label: {
-                            Image(systemName: "plus.circle.fill").font(.title3)
-                        }
-                        .buttonStyle(.plain)
-                        .opacity(item.available ? 1 : 0.35)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .frame(maxWidth: .infinity)
+            Text(item.name)
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+                .frame(width: UIScreen.main.bounds.size.width * 0.4, alignment: .leading)
         }
-        .padding(10)
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(.background)
-                .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
+            RoundedRectangle(cornerRadius: cardRadius)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
         )
-        .onTapGesture {
-            if (item.available) {
-                onAdd(item)
-            }
-        }
+        .onTapGesture { if item.available { onAdd(item) } }
+        .frame(maxWidth: .infinity)
     }
 
     private func price(_ minorUnits: Double) -> String {
-        String(format: "%.0f ₽", minorUnits)
+        String(format: "%.0f₽", minorUnits)
     }
 }
 
+
+private struct TileImage: View {
+    let imageURL: URL?
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        Group {
+            if let url = imageURL {
+                AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
+                    switch phase {
+                    case .empty:
+                        ZStack {
+                            RoundedRectangle(cornerRadius: cornerRadius)
+                                .fill(Color.secondary.opacity(0.08))
+                            ProgressView()
+                        }
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        placeholder
+                    @unknown default:
+                        placeholder
+                    }
+                }
+            } else {
+                placeholder
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .fill(Color.secondary.opacity(0.08))
+            Image(systemName: "cup.and.saucer.fill")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary.opacity(0.5))
+        }
+    }
+}
+
+private struct AddCircleButton: View {
+    let action: () -> Void
+    var enabled: Bool = true
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+                .font(.headline.weight(.bold))
+                .frame(width: 32, height: 32)
+                .background(
+                    Circle()
+                        .fill(.white)
+                        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+                )
+        }
+        .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+        .accessibilityLabel("Добавить в корзину")
+    }
+}
+
+private struct StepperCapsule: View {
+    let count: Int
+    let minus: () -> Void
+    let plus: () -> Void
+    var enabled: Bool = true
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: minus) {
+                Image(systemName: "minus")
+                    .font(.subheadline.weight(.bold))
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(Color(.systemGray6)))
+            }
+            .buttonStyle(.plain)
+
+            Text("\(count)")
+                .font(.headline.monospacedDigit())
+                .frame(minWidth: 22)
+
+            Button(action: plus) {
+                Image(systemName: "plus")
+                    .font(.subheadline.weight(.bold))
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(Color(.systemGray6)))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            Capsule()
+                .fill(.white)
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+        )
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Количество в корзине")
+    }
+}

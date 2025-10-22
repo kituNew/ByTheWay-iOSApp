@@ -12,7 +12,7 @@ struct CartDetails: View {
     let close: () -> Void
     
     var body: some View {
-        ScrollView {
+        List {
             ForEach(Array(vm.items.keys), id: \.self) { key in
                 if let count = vm.items[key] {
                     Text("\(key.name): \(count)")

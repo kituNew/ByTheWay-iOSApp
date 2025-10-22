@@ -21,16 +21,21 @@ struct HomeView: View {
                     .environmentObject(coordinator)
                     .environmentObject(registrationViewModel)
             } else {
-                CoffeeshopPagerViewVertical(vm: menuViewModel, addToCart: { cartViewModel.add($0) },
-                                            itemCart: { item, q in cartViewModel.updateCart(item, q) }, itemsCart: $cartViewModel.items)
-                    .environmentObject(coordinator)
-                    .overlay(
-                        CartView()
-                            .environmentObject(cartViewModel)
-                            .environmentObject(coordinator)
-                        ,
-                        alignment: .bottomTrailing
-                    )
+                VStack(spacing: 4) {
+                    Text("По-Пути")
+                        .font(.system(size: 40, weight: .bold))
+                    
+                    CoffeeshopPagerViewVertical(vm: menuViewModel, addToCart: { cartViewModel.add($0) },
+                                                itemCart: { item, q in cartViewModel.updateCart(item, q) }, itemsCart: $cartViewModel.items)
+                        .environmentObject(coordinator)
+                        .overlay(
+                            CartView()
+                                .environmentObject(cartViewModel)
+                                .environmentObject(coordinator)
+                            ,
+                            alignment: .bottomTrailing
+                        )
+                }
             }
         }
         .sheet(item: $coordinator.presentedSheet) { sheet in

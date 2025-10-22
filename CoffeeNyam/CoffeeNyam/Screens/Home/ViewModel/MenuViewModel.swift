@@ -12,6 +12,7 @@ class MenuViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var categories: [MenuCategory] = []
     @Published var items: [MenuItem] = []
+    @Published var seasonsItems: [MenuItem] = []
     @Published var error: Error?
     
     func load() {
@@ -35,5 +36,12 @@ class MenuViewModel: ObservableObject {
 //                 MenuItem(name: "Виски", price: 700, category: .drink),
         ]
         categories = [.coffee, .dessert, .drink]
+        
+        seasonsItems = [
+            MenuItem(name: "Тыквенный Латте", price: 500, category: .coffee),
+            MenuItem(name: "Водка на кокосовом", price: 400, category: .drink),
+            MenuItem(name: "Латте на хуесосовом, с запахом хуя", price: 1000, category: .dessert),
+            MenuItem(name: "Мяу-Мяу сладкий", price: 4000, category: .dessert),
+        ]
     }
 }
