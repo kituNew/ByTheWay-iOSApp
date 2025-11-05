@@ -10,25 +10,32 @@ struct MenuItemTile: View {
     let onAdd: (MenuItem) -> Void
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
-    @Binding var itemsCart: [MenuItem: Int]
-
-    var imageURL: URL? = nil
+    @Binding var itemsCart: OrderedMap<MenuItem, Int>
 
     private let cardRadius: CGFloat = 20
     private let imageRadius: CGFloat = 18
+    
+    private var countItems: Int {
+        let items = itemsCart.filter { $0.key.name == item.name }
+        var x: Int = 0
+        for (_, value) in items {
+            x += value
+        }
+        return x
+    }
 
     var body: some View {
         VStack(alignment: .leading) {
             ZStack(alignment: .bottomTrailing) {
-                TileImage(imageURL: imageURL, cornerRadius: imageRadius)
+                TileImage(imageURL: URL(string: item.imageURL), cornerRadius: imageRadius)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .frame(width: UIScreen.main.bounds.size.width * 0.4, height: UIScreen.main.bounds.size.width * 0.4)
                     .aspectRatio(1, contentMode: .fit)
 
                 
-                if let count = itemsCart[item] {
+                if countItems > 0 {
                     StepperCapsule(
-                        count: count,
+                        count: countItems,
                         minus: { itemCart(item, -1) },
                         plus: { itemCart(item, 1) },
                         enabled: item.available

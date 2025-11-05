@@ -24,13 +24,13 @@ struct CartView: View {
                             .padding(.trailing, 32)
             })
             .overlay(
-                Text(String(vm.items.count))
-                    .font(.system(size: 16, weight: .bold, design: .default))
-                    .frame(width: 20, height: 20)
+                Text(String(vm.summCount))
+                    .font(.system(size: 14, weight: .bold, design: .default))
+                    .frame(width: 50, height: 20)
                     .background(.white)
                     .cornerRadius(8)
                     .padding(.bottom, 32)
-                    .padding(.trailing, 36)
+                    .padding(.trailing, 32)
             ,
             alignment: .bottomTrailing)
         }

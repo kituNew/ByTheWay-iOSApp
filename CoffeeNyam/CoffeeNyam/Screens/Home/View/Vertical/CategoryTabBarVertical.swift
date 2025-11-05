@@ -9,8 +9,8 @@ import SwiftUI
 
 struct CategoryTabBarVertical: View {
     let categories: [MenuCategory]
-    let activeID: Int?
-    let onSelect: (Int) -> Void
+    let activeID: UUID?
+    let onSelect: (UUID) -> Void
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {

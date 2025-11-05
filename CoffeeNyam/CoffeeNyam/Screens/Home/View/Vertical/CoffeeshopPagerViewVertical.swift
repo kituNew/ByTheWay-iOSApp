@@ -24,8 +24,8 @@ private struct ScrollOffsetPreferenceKey: PreferenceKey {
 }
 
 private struct HeaderBoundsKey: PreferenceKey {
-    static var defaultValue: [Int: Anchor<CGRect>] = [:]
-    static func reduce(value: inout [Int: Anchor<CGRect>], nextValue: () -> [Int: Anchor<CGRect>]) {
+    static var defaultValue: [UUID: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [UUID: Anchor<CGRect>], nextValue: () -> [UUID: Anchor<CGRect>]) {
         value.merge(nextValue(), uniquingKeysWith: { $1 })
     }
 }
@@ -35,7 +35,7 @@ struct CoffeeshopPagerViewVertical: View {
     @StateObject var vm: MenuViewModel
     @EnvironmentObject var coordinator: Coordinator
 
-    @State private var activeCategoryID: Int? = nil
+    @State private var activeCategoryID: UUID? = nil
     @State private var rowHeight: CGFloat = 0
 
     @State private var collapseProgress: CGFloat = 0
@@ -89,7 +89,7 @@ struct CoffeeshopPagerViewVertical: View {
 
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
-    @Binding var itemsCart: [MenuItem: Int]
+    @Binding var itemsCart: OrderedMap<MenuItem, Int>
 
     var body: some View {
         NavigationStack {
@@ -124,7 +124,7 @@ struct CoffeeshopPagerViewVertical: View {
                 .coordinateSpace(name: "MenuScrollSpace")
                 .overlayPreferenceValue(HeaderBoundsKey.self) { anchors in
                     GeometryReader { proxyGeom in
-                        let positions: [Int: CGFloat] = anchors.mapValues { proxyGeom[$0].minY }
+                        let positions: [UUID: CGFloat] = anchors.mapValues { proxyGeom[$0].minY }
                         Color.clear
                             .onAppear { updateActiveCategory(using: positions) }
                             .onChange(of: positions) { _, new in
@@ -313,7 +313,7 @@ struct CoffeeshopPagerViewVertical: View {
     }
 
 
-    private func headerID(for categoryID: Int) -> String { "HEADER_\(categoryID)" }
+    private func headerID(for categoryID: UUID) -> String { "HEADER_\(categoryID)" }
 
     @ViewBuilder
     private func sectionHeader(category: MenuCategory) -> some View {
@@ -327,7 +327,7 @@ struct CoffeeshopPagerViewVertical: View {
             .anchorPreference(key: HeaderBoundsKey.self, value: .bounds) { [category.id: $0] }
     }
 
-    private func updateActiveCategory(using positions: [Int: CGFloat]) {
+    private func updateActiveCategory(using positions: [UUID: CGFloat]) {
         guard !positions.isEmpty else { return }
 
         let baseTrigger: CGFloat = 60

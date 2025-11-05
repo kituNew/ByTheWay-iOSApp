@@ -15,7 +15,20 @@ struct CartDetails: View {
         List {
             ForEach(Array(vm.items.keys), id: \.self) { key in
                 if let count = vm.items[key] {
-                    Text("\(key.name): \(count)")
+                    HStack {
+                        Text("\(key.name): \(count)")
+                        
+                        Spacer()
+                        
+                        HStack {
+                            ForEach(Array(key.toppings.enumerated()), id: \.offset) { index, topping in
+                                if index < 3 {
+                                    Text("\(topping.name)")
+                                        .padding(.horizontal, 8)
+                                }
+                            }
+                        }
+                    }
                 }
             }
             

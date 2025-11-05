@@ -15,33 +15,52 @@ class MenuViewModel: ObservableObject {
     @Published var seasonsItems: [MenuItem] = []
     @Published var error: Error?
     
+    typealias ToppingsByCategory = OrderedMap<ToppingCategory, [Topping]>
+    @Published var categoryToToppings: OrderedMap<MenuCategory, ToppingsByCategory> = [:]
+
+    
     func load() {
-        items = [MenuItem(name: "Латте", price: 200, category: .coffee),
-                 MenuItem(name: "Капучино", price: 250, category: .coffee),
-                 MenuItem(name: "Эсперссо", price: 220, category: .coffee),
-                 MenuItem(name: "Американо", price: 300, category: .coffee),
-                 
-                 MenuItem(name: "Трубочка", price: 500, category: .dessert),
-                 MenuItem(name: "Тирамису", price: 700, category: .dessert),
-                 MenuItem(name: "Жижа в кепке", price: 800, category: .dessert),
-                 MenuItem(name: "Зынга", price: 300, category: .dessert),
-                 
-                 MenuItem(name: "Пиво", price: 900, category: .drink),
-                 MenuItem(name: "Водка", price: 100, category: .drink),
-                 MenuItem(name: "Егермейстер", price: 2000, category: .drink),
-                 MenuItem(name: "Виски", price: 700, category: .drink),
-//                 MenuItem(name: "Егермейстер", price: 2000, category: .drink),
-//                 MenuItem(name: "Виски", price: 700, category: .drink),
-//                 MenuItem(name: "Егермейстер", price: 2000, category: .drink),
-//                 MenuItem(name: "Виски", price: 700, category: .drink),
+        categories = [.init(name: "Кофе"), .init(name: "Десерты"), .init(name: "Напитки")]
+        
+        
+        categoryToToppings = [
+            categories[0]: [.init(name: "Молоко", isSingleSelect: true): [Topping(name: "Молоко коровье", price: 0, placeholderImage: "mug"),
+                                                    Topping(name: "Молоко кокосовое", price: 100, placeholderImage: "mug.fill", placeholderColor: (241, 236, 224)),
+                                                    Topping(name: "Молоко банановое", price: 100, placeholderImage: "mug.fill", placeholderColor: (255, 228, 140))],
+                            .init(name: "Сироп"): [Topping(name: "Солённая карамель", price: 100, placeholderImage: "drop.fill", placeholderColor: (181, 106, 65)),
+                                                    Topping(name: "Кокосовый", price: 100, placeholderImage: "drop.fill", placeholderColor: (241, 236, 224)),
+                                                   Topping(name: "Ореховый", price: 100, placeholderImage: "drop.fill", placeholderColor: (119, 63, 26))],
+                            .init(name: "Сахар"): [Topping(name: "Сахар", price: 0, placeholderImage: "stop"),
+                                                   Topping(name: "Рафинированный сахар", price: 0, placeholderImage: "stop.fill", placeholderColor: (128, 64, 48))],
+                            .init(name: "Температура"): [Topping(name: "Подогреть", price: 0)]],
+            categories[1]: [.init(name: "Полить"): [Topping(name: "Сливками", price: 50, placeholderImage: "drop")]],
+            categories[2]: [.init(name: "Сахар"): [Topping(name: "Сахар", price: 0, placeholderImage: "stop"),
+                                                   Topping(name: "Рафинированный сахар", price: 0, placeholderImage: "stop.fill", placeholderColor: (128, 64, 48))]]
         ]
-        categories = [.coffee, .dessert, .drink]
+        
+        
+        items = [MenuItem(name: "Латте", price: 200, category: categories[0]),
+                 MenuItem(name: "Капучино", price: 250, category: categories[0]),
+                 MenuItem(name: "Эсперссо", price: 220, category: categories[0]),
+                 MenuItem(name: "Американо", price: 300, category: categories[0]),
+                 
+                 MenuItem(name: "Трубочка", price: 500, category: categories[1]),
+                 MenuItem(name: "Тирамису", price: 700, category: categories[1]),
+                 MenuItem(name: "Торт Наполеон", price: 800, category: categories[1]),
+                 MenuItem(name: "Торт Медовый", price: 300, category: categories[1]),
+                 
+                 MenuItem(name: "Кола", price: 100, category: categories[2]),
+                 MenuItem(name: "Вода", price: 50, category: categories[2]),
+                 MenuItem(name: "Чай Зелёный", price: 100, category: categories[2]),
+                 MenuItem(name: "Чай Чёрный", price: 100, category: categories[2]),
+        ]
+        
         
         seasonsItems = [
-            MenuItem(name: "Тыквенный Латте", price: 500, category: .coffee),
-            MenuItem(name: "Водка на кокосовом", price: 400, category: .drink),
-            MenuItem(name: "Латте на хуесосовом, с запахом хуя", price: 1000, category: .dessert),
-            MenuItem(name: "Мяу-Мяу сладкий", price: 4000, category: .dessert),
+            MenuItem(name: "Тыквенный Латте", price: 500, category: categories[0]),
+            MenuItem(name: "Альпийский чай", price: 300, category: categories[2]),
+            MenuItem(name: "Раф", price: 300, category: categories[0]),
+            MenuItem(name: "Чизкейк", price: 500, category: categories[1]),
         ]
     }
 }

@@ -12,7 +12,7 @@ struct HomeView: View {
     @StateObject var registrationViewModel = RegistrationViewModel()
     @StateObject var menuViewModel = MenuViewModel()
     @StateObject var cartViewModel = CartViewModel()
-    @State var isAuthenticated: Bool = false
+    @State var isAuthenticated: Bool = true
     
     var body: some View {
         Group {
@@ -48,7 +48,7 @@ struct HomeView: View {
     func sheetView(for sheet: ModalSheet) -> some View {
         switch sheet {
         case .menuTileDetails(let item):
-            MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)} )
+            MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, toppings: menuViewModel.categoryToToppings[item.category] ?? [:])
         case .cartDetails:
             CartDetails(close: { coordinator.presentedSheet = nil })
                 .environmentObject(cartViewModel)

@@ -16,4 +16,6 @@ struct MenuItem: Identifiable, Hashable {
     let imageURL: String = ""
     let baseImageURL: String = ""
     var available: Bool = true
+    
+    var toppings: [Topping] = []
 }

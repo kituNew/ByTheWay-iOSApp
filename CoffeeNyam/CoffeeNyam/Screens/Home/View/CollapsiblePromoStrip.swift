@@ -21,7 +21,7 @@ struct CollapsiblePromoStrip: View {
     let onAdd: (MenuItem) -> Void
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
-    @Binding var itemsCart: [MenuItem: Int]
+    @Binding var itemsCart: OrderedMap<MenuItem, Int>
 
     @State private var contentHeight: CGFloat = 0
 
