@@ -29,12 +29,19 @@ class CartViewModel: ObservableObject {
     var summCount: Int {
         var sum: Double = 0
         for (item, key) in items {
-            var x = item.price
-            for topping in item.toppings {
-                x += topping.price
-            }
-            sum += Double(key) * x
+            sum += pricePerItem(item, key)
         }
         return Int(sum)
+    }
+    
+    var pricePerItem: (MenuItem, Int) -> Double = { item, key in
+        var x = item.price
+        if let size = item.size {
+            x += size.extraPrice
+        }
+        for topping in item.toppings {
+            x += topping.price
+        }
+        return Double(key) * x
     }
 }

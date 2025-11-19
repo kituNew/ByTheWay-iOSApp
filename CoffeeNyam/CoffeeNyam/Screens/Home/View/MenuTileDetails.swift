@@ -16,16 +16,22 @@ public struct MenuTileDetails: View {
 
     // Выбор: по категории храним индексы выбранных топпингов
     @State private var selectedByCategory: [ToppingCategory: Set<Int>] = [:]
+    @State private var selectedSize: Int = 0
+    @State private var currentPrice: Double = 0
 
     public var body: some View {
         VStack(spacing: 0) {
             // Фото товара
-            HeaderImage(item: item)
+            HeaderImage(item: item, currentPrice: $currentPrice)
                 .frame(height: 280)
 
             // Контент
             ScrollView {
                 VStack(spacing: 18) {
+                    if let sizes = item.sizes {
+                        SizesView(sizes: sizes, selection: $selectedSize, currentPrice: $currentPrice)
+                    }
+                    
                     ForEach(toppings.keys, id: \.self) { category in
                         SectionView(
                             category: category,
@@ -35,7 +41,8 @@ public struct MenuTileDetails: View {
                             selection: Binding(
                                 get: { selectedByCategory[category] ?? [] },
                                 set: { selectedByCategory[category] = $0 }
-                            )
+                            ),
+                            currentPrice: $currentPrice
                         )
                     }
                     
@@ -48,11 +55,14 @@ public struct MenuTileDetails: View {
         }
         .overlay(
             HStack(spacing: 12) {
-                Button("Close", action: close)
+                Button("Закрыть", action: close)
                     .buttonStyle(SecondaryCapsuleStyle())
-                Button("Add") {
+                Button("Добавить") {
                     var result = item
                     result.toppings = collectSelectedToppings()
+                    if let sizes = result.sizes {
+                        result.size = sizes[selectedSize]
+                    }
                     addToCart(result)
                     close()
                 }
@@ -65,6 +75,76 @@ public struct MenuTileDetails: View {
         .onAppear {
             for (cat, arr) in toppings where selectedByCategory[cat] == nil {
                 selectedByCategory[cat] = defaultSelection(for: cat, count: arr.count)
+            }
+            currentPrice = item.price
+        }
+    }
+    
+    private struct SizesView: View {
+        let sizes: [MenuItemSize]
+        @Binding var selection: Int
+        @Binding var currentPrice: Double
+        
+        var body: some View {
+            HStack(spacing: 12) {
+                ForEach(Array(sizes.enumerated()), id: \.offset) { idx, t in
+                    ChoiceSize(size: t, isOn: selection == idx, selection: sizes[selection])
+                    .onTapGesture {
+                        currentPrice += t.extraPrice - sizes[selection].extraPrice
+                        selection = idx
+                    }
+                }
+            }
+            .padding()
+            .padding(.horizontal, 10)
+        }
+        
+        private struct ChoiceSize: View {
+            var size: MenuItemSize
+            var isOn: Bool
+            var selection: MenuItemSize
+            
+            var realMoney: String {
+                let money = Int(size.extraPrice - selection.extraPrice)
+                if money < 0 {
+                    return String(money) + " RUB"
+                } else {
+                    return "+" + String(money) + " RUB"
+                }
+            }
+            
+            var body: some View {
+                VStack(spacing: 8) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(Color(UIColor.tertiarySystemBackground))
+                        Text(size.name)
+                            .font(.largeTitle)
+                            .lineLimit(2)
+                            .frame(width: 90, height: 50)
+                    }
+                    .frame(width: 84, height: 64)
+                    
+                    Text(String(size.volume)+" мл")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                    
+                    Text(realMoney)
+                         .font(.footnote)
+                         .foregroundColor(.secondary)
+                         .lineLimit(1)
+                }
+                .padding(.vertical, 10)
+                .padding(.horizontal, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(isOn ? Color.accentColor.opacity(0.15) : Color(UIColor.secondarySystemBackground))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(isOn ? Color.accentColor : Color.black.opacity(0.08), lineWidth: isOn ? 1.5 : 1)
+                )
             }
         }
     }
@@ -87,7 +167,9 @@ public struct MenuTileDetails: View {
         for (category, list) in toppings {
             let set = selectedByCategory[category] ?? []
             for i in set.sorted() where list.indices.contains(i) {
-                result.append(list[i])
+                if !(category.isSingleSelect && i == 0) {
+                    result.append(list[i])
+                }
             }
         }
         return result
@@ -101,6 +183,7 @@ public struct MenuTileDetails: View {
         let items: [Topping]
         let isSingleSelect: Bool
         @Binding var selection: Set<Int>
+        @Binding var currentPrice: Double
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -113,17 +196,23 @@ public struct MenuTileDetails: View {
                     ForEach(Array(items.enumerated()), id: \.offset) { idx, t in
                         ChoiceTile(
                             isOn: selection.contains(idx),
-                            title: toppingName(t),
-                            subtitle: toppingPrice(t),
+                            title: t.name,
+                            subtitle: "+" + String(Int(t.price)) + " RUB",
                             systemImage: t.placeholderImage,//iconName(for: category, topping: t)
                             imageColor: t.placeholderColor
                         )
                         .onTapGesture {
                             if isSingleSelect {
+                                currentPrice += t.price - items[selection.first ?? 0].price
                                 selection = [idx]
                             } else {
-                                if selection.contains(idx) { selection.remove(idx) }
-                                else { selection.insert(idx) }
+                                if selection.contains(idx) {
+                                    currentPrice -= t.price
+                                    selection.remove(idx)
+                                } else {
+                                    currentPrice += t.price
+                                    selection.insert(idx)
+                                }
                             }
                         }
                         .onAppear {
@@ -145,6 +234,7 @@ public struct MenuTileDetails: View {
 
     private struct HeaderImage: View {
         let item: MenuItem
+        @Binding var currentPrice: Double
         
         var body: some View {
             ZStack {
@@ -177,6 +267,18 @@ public struct MenuTileDetails: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
+                
+                HStack {
+                    Text(item.name)
+                        .font(.largeTitle)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding()
+                    
+                    Text(String(Int(currentPrice)))
+                        .font(.largeTitle)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding()
+                }
             }
             .clipped()
         }
@@ -195,7 +297,7 @@ public struct MenuTileDetails: View {
     private struct ChoiceTile: View {
         let isOn: Bool
         let title: String
-        let subtitle: String?
+        let subtitle: String
         let systemImage: String?
         let imageColor: (Int, Int, Int)
 
@@ -225,12 +327,10 @@ public struct MenuTileDetails: View {
                     .font(.subheadline)
                     .lineLimit(2)
                     .frame(width: 90, height: 50)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
+                Text(subtitle)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 12)

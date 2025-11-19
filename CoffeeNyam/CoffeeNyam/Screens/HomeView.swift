@@ -50,7 +50,10 @@ struct HomeView: View {
         case .menuTileDetails(let item):
             MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, toppings: menuViewModel.categoryToToppings[item.category] ?? [:])
         case .cartDetails:
-            CartDetails(close: { coordinator.presentedSheet = nil })
+            CartDetails(close: { coordinator.presentedSheet = nil }, toPay: { coordinator.presentedSheet = .cartGetPay })
+                .environmentObject(cartViewModel)
+        case .cartGetPay:
+            CartGetPayView(close: { coordinator.presentedSheet = nil })
                 .environmentObject(cartViewModel)
         }
     }

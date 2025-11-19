@@ -8,6 +8,7 @@
 enum ModalSheet: Identifiable {
     case menuTileDetails(tile: MenuItem)
     case cartDetails
+    case cartGetPay
     
     var id: Int {
         switch self {
@@ -15,6 +16,8 @@ enum ModalSheet: Identifiable {
             return 0
         case .cartDetails:
             return 1
+        case .cartGetPay:
+            return 2
         }
     }
 }

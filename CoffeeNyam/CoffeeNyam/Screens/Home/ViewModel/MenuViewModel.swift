@@ -13,6 +13,7 @@ class MenuViewModel: ObservableObject {
     @Published var categories: [MenuCategory] = []
     @Published var items: [MenuItem] = []
     @Published var seasonsItems: [MenuItem] = []
+    @Published var sizes: [MenuItemSize] = []
     @Published var error: Error?
     
     typealias ToppingsByCategory = OrderedMap<ToppingCategory, [Topping]>
@@ -35,14 +36,17 @@ class MenuViewModel: ObservableObject {
                             .init(name: "Температура"): [Topping(name: "Подогреть", price: 0)]],
             categories[1]: [.init(name: "Полить"): [Topping(name: "Сливками", price: 50, placeholderImage: "drop")]],
             categories[2]: [.init(name: "Сахар"): [Topping(name: "Сахар", price: 0, placeholderImage: "stop"),
-                                                   Topping(name: "Рафинированный сахар", price: 0, placeholderImage: "stop.fill", placeholderColor: (128, 64, 48))]]
+                                                   Topping(name: "Тростниковый сахар", price: 0, placeholderImage: "stop.fill", placeholderColor: (128, 64, 48))]]
         ]
         
         
-        items = [MenuItem(name: "Латте", price: 200, category: categories[0]),
-                 MenuItem(name: "Капучино", price: 250, category: categories[0]),
+        sizes = [.init(name: "S", volume: 250, extraPrice: 0), .init(name: "M", volume: 350, extraPrice: 50), .init(name: "L", volume: 450, extraPrice: 150)]
+        
+        
+        items = [MenuItem(name: "Латте", price: 200, category: categories[0], sizes: sizes),
+                 MenuItem(name: "Капучино", price: 250, category: categories[0], sizes: sizes),
                  MenuItem(name: "Эсперссо", price: 220, category: categories[0]),
-                 MenuItem(name: "Американо", price: 300, category: categories[0]),
+                 MenuItem(name: "Американо", price: 300, category: categories[0], sizes: [sizes[0], sizes[1]]),
                  
                  MenuItem(name: "Трубочка", price: 500, category: categories[1]),
                  MenuItem(name: "Тирамису", price: 700, category: categories[1]),
@@ -59,7 +63,7 @@ class MenuViewModel: ObservableObject {
         seasonsItems = [
             MenuItem(name: "Тыквенный Латте", price: 500, category: categories[0]),
             MenuItem(name: "Альпийский чай", price: 300, category: categories[2]),
-            MenuItem(name: "Раф", price: 300, category: categories[0]),
+            MenuItem(name: "Раф", price: 300, category: categories[0], sizes: [sizes[0], sizes[1]]),
             MenuItem(name: "Чизкейк", price: 500, category: categories[1]),
         ]
     }
