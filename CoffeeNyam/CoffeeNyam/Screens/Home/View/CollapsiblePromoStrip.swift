@@ -21,9 +21,11 @@ struct CollapsiblePromoStrip: View {
     let onAdd: (MenuItem) -> Void
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
-    @Binding var itemsCart: OrderedMap<MenuItem, Int>
+    let countItems: (MenuItem) -> Int
 
     @State private var contentHeight: CGFloat = 0
+    
+    let s: CGFloat = 0.80
 
     var body: some View {
         let visible = max(0, min(1, 1 - collapseProgress))
@@ -31,15 +33,18 @@ struct CollapsiblePromoStrip: View {
 
         VStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                HStack(spacing: 4) {
                     ForEach(items) { item in
                         MenuItemTile(
                             item: item,
                             onAdd: onAdd,
                             addToCart: addToCart,
                             itemCart: itemCart,
-                            itemsCart: $itemsCart
+                            countItems: countItems
                         )
+                        .scaleEffect(s, anchor: .topLeading)
+                        .frame(width: MenuItemTile.width * s, height: MenuItemTile.height * s, alignment: .topLeading)
+                        .padding(.horizontal, 4)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -66,5 +71,6 @@ struct CollapsiblePromoStrip: View {
             .opacity(visible)
             .scaleEffect(x: 1, y: max(0.9, 0.9 + 0.1 * visible), anchor: .top)
         }
+        .background(Color.white)
     }
 }

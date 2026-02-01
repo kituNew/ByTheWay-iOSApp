@@ -21,12 +21,12 @@ struct HomeView: View {
                     .environmentObject(coordinator)
                     .environmentObject(registrationViewModel)
             } else {
-                VStack(spacing: 4) {
-                    Text("По-Пути")
-                        .font(.system(size: 40, weight: .bold))
+                NavigationStack(path: $coordinator.startPath) {
+                    FixedPartOfHomeView()
+                        .environmentObject(coordinator)
                     
                     CoffeeshopPagerViewVertical(vm: menuViewModel, addToCart: { cartViewModel.add($0) },
-                                                itemCart: { item, q in cartViewModel.updateCart(item, q) }, itemsCart: $cartViewModel.items)
+                                                itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
                         .environmentObject(coordinator)
                         .overlay(
                             CartView()
@@ -40,7 +40,6 @@ struct HomeView: View {
         }
         .sheet(item: $coordinator.presentedSheet) { sheet in
             sheetView(for: sheet)
-                //.interactiveDismissDisabled(true)
         }
     }
     
@@ -50,11 +49,18 @@ struct HomeView: View {
         case .menuTileDetails(let item):
             MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, toppings: menuViewModel.categoryToToppings[item.category] ?? [:])
         case .cartDetails:
-            CartDetails(close: { coordinator.presentedSheet = nil }, toPay: { coordinator.presentedSheet = .cartGetPay })
+            CartDetails(close: { coordinator.presentedSheet = nil }, toPay: { coordinator.presentedSheet = .cartGetPay }, toppings: { menuViewModel.categoryToToppings[$0.category] ?? [:]} )
                 .environmentObject(cartViewModel)
         case .cartGetPay:
             CartGetPayView(close: { coordinator.presentedSheet = nil })
                 .environmentObject(cartViewModel)
+        case .profile:
+            ProfileView(viewModel: menuViewModel)
+                .environmentObject(coordinator)
+        case .favorites:
+            FavoritesView(viewModel: menuViewModel, addToCart: { cartViewModel.add($0) },
+                          itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
+                .environmentObject(coordinator)
         }
     }
 }

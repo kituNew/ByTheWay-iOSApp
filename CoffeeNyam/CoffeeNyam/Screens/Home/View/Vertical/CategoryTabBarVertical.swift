@@ -30,6 +30,7 @@ struct CategoryTabBarVertical: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
+        .background(Color.white)
     }
 }
 
@@ -38,17 +39,13 @@ private struct CategoryPill: View {
     let isActive: Bool
 
     var body: some View {
-        let fill = isActive ? Color.accentColor.opacity(0.15)
-                            : Color.secondary.opacity(0.08)
-        let stroke = isActive ? Color.accentColor : .clear
-        let weight: Font.Weight = isActive ? .semibold : .regular
-
+        let fill = isActive ? Color.secondary.opacity(0.3) : .clear
+        
         Text(title)
-            .font(.callout.weight(weight))
+            .font(.callout.weight(.medium))
             .padding(.vertical, 8)
             .padding(.horizontal, 14)
             .background(fill)
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(stroke, lineWidth: 1))
     }
 }

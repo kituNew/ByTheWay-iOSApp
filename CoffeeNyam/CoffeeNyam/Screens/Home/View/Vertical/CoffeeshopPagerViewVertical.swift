@@ -89,7 +89,7 @@ struct CoffeeshopPagerViewVertical: View {
 
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
-    @Binding var itemsCart: OrderedMap<MenuItem, Int>
+    let countItems: (MenuItem) -> Int
 
     var body: some View {
         NavigationStack {
@@ -142,7 +142,7 @@ struct CoffeeshopPagerViewVertical: View {
                   onAdd: { it in coordinator.presentedSheet = .menuTileDetails(tile: it) },
                   addToCart: addToCart,
                   itemCart: itemCart,
-                  itemsCart: $itemsCart)
+                  countItems: countItems)
                 .frame(height: visiblePromoHeight, alignment: .top)
                 .clipped()
                 .background(.ultraThinMaterial)
@@ -298,7 +298,7 @@ struct CoffeeshopPagerViewVertical: View {
                     onAdd: { it in coordinator.presentedSheet = .menuTileDetails(tile: it) },
                     addToCart: addToCart,
                     itemCart: itemCart,
-                    itemsCart: $itemsCart
+                    countItems: countItems
                 )
                 .aspectRatio(1, contentMode: .fit)
                 .background(
@@ -317,12 +317,8 @@ struct CoffeeshopPagerViewVertical: View {
 
     @ViewBuilder
     private func sectionHeader(category: MenuCategory) -> some View {
-        Text(category.name)
-            .font(.title3.weight(.semibold))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(.background)
+        Spacer()
+            .frame(height: 8)
             .id(headerID(for: category.id))
             .anchorPreference(key: HeaderBoundsKey.self, value: .bounds) { [category.id: $0] }
     }

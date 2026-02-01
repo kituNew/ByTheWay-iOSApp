@@ -44,4 +44,11 @@ class CartViewModel: ObservableObject {
         }
         return Double(key) * x
     }
+    
+    var countItems: (MenuItem) -> Int {
+        { [unowned self] item in
+            let sitems = self.items.filter { $0.key.name == item.name }
+            return sitems.reduce(0) { $0 + $1.value }
+        }
+    }
 }

@@ -42,7 +42,8 @@ public struct MenuTileDetails: View {
                                 get: { selectedByCategory[category] ?? [] },
                                 set: { selectedByCategory[category] = $0 }
                             ),
-                            currentPrice: $currentPrice
+                            currentPrice: $currentPrice,
+                            withMilk: item.withMilk
                         )
                     }
                     
@@ -76,7 +77,22 @@ public struct MenuTileDetails: View {
             for (cat, arr) in toppings where selectedByCategory[cat] == nil {
                 selectedByCategory[cat] = defaultSelection(for: cat, count: arr.count)
             }
-            currentPrice = item.price
+            if !item.toppings.isEmpty {
+                for (cat, arr) in toppings {
+                    if arr.contains(where: item.toppings.contains) {
+                        let items_: [Topping] = item.toppings.filter { arr.contains($0) }
+                        for i in items_ {
+                            currentPrice += i.price
+                        }
+                        selectedByCategory[cat] = Set(items_.map { arr.firstIndex(of: $0) ?? 0 })
+                    }
+                }
+            }
+            currentPrice += item.price
+            if let size = item.size, let sizes = item.sizes {
+                selectedSize = sizes.firstIndex(of: size) ?? 0
+                currentPrice += size.extraPrice
+            }
         }
     }
     
@@ -167,7 +183,11 @@ public struct MenuTileDetails: View {
         for (category, list) in toppings {
             let set = selectedByCategory[category] ?? []
             for i in set.sorted() where list.indices.contains(i) {
-                if !(category.isSingleSelect && i == 0) {
+                if category.isSingleSelect && i == 0 {
+                    if category.name == "Молоко" && !item.withMilk {
+                        result.append(list[i])
+                    }
+                } else {
                     result.append(list[i])
                 }
             }
@@ -181,9 +201,10 @@ public struct MenuTileDetails: View {
         let category: ToppingCategory
         let title: String
         let items: [Topping]
-        let isSingleSelect: Bool
+        @State var isSingleSelect: Bool
         @Binding var selection: Set<Int>
         @Binding var currentPrice: Double
+        let withMilk: Bool
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -216,7 +237,7 @@ public struct MenuTileDetails: View {
                             }
                         }
                         .onAppear {
-                            if isSingleSelect {
+                            if isSingleSelect, selection.isEmpty {
                                 selection = [0]
                             }
                         }
@@ -225,6 +246,11 @@ public struct MenuTileDetails: View {
                 .padding(.horizontal, 18)
             }
             .padding(.vertical, 8)
+            .onAppear {
+                if category.name == "Молоко", !withMilk {
+                    isSingleSelect = false
+                }
+            }
         }
 
         private var gridColumns: [GridItem] {

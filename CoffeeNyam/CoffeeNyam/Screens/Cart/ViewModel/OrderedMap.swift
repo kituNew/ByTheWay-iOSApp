@@ -121,6 +121,34 @@ public struct OrderedMap<Key: Hashable, Value>: ExpressibleByDictionaryLiteral, 
         for (k, v) in self { arr.append(try transform(k, v)) }
         return arr
     }
+    
+    @discardableResult
+    public mutating func replace(key oldKey: Key, with newPair: (Key, Value)) -> Bool {
+        guard let index = order.firstIndex(of: oldKey) else { return false }
+        var pos = index
+        let (newKey, newValue) = newPair
+
+        // если ключ не меняется — просто обновляем значение
+        if oldKey == newKey {
+            dict[oldKey] = newValue
+            return true
+        }
+
+        // если новый ключ уже есть где-то — удалим его прежнюю позицию
+        if let existing = order.firstIndex(of: newKey) {
+            order.remove(at: existing)
+            if existing < pos { pos -= 1 } // сдвиг индекса при удалении слева
+        }
+
+        // заменяем ключ в order на той же позиции
+        order[pos] = newKey
+
+        // обновляем словарь: убираем старый ключ и ставим новое значение
+        dict.removeValue(forKey: oldKey)
+        dict[newKey] = newValue
+
+        return true
+    }
 }
 
 extension OrderedMap: Collection {

@@ -10,32 +10,26 @@ struct MenuItemTile: View {
     let onAdd: (MenuItem) -> Void
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
-    @Binding var itemsCart: OrderedMap<MenuItem, Int>
-
+    let countItems: (MenuItem) -> Int
+    
     private let cardRadius: CGFloat = 20
     private let imageRadius: CGFloat = 18
-    
-    private var countItems: Int {
-        let items = itemsCart.filter { $0.key.name == item.name }
-        var x: Int = 0
-        for (_, value) in items {
-            x += value
-        }
-        return x
-    }
+    private let sizeOfImage : CGFloat = UIScreen.main.bounds.size.width * 0.38
+    static var width: CGFloat { UIScreen.main.bounds.size.width * 0.38 + 24 }
+    static var height: CGFloat { UIScreen.main.bounds.size.width * 0.38 + 24 + 48 }
 
     var body: some View {
         VStack(alignment: .leading) {
             ZStack(alignment: .bottomTrailing) {
                 TileImage(imageURL: URL(string: item.imageURL), cornerRadius: imageRadius)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .frame(width: UIScreen.main.bounds.size.width * 0.4, height: UIScreen.main.bounds.size.width * 0.4)
+                    .frame(width: sizeOfImage, height: sizeOfImage)
                     .aspectRatio(1, contentMode: .fit)
 
                 
-                if countItems > 0 {
+                if countItems(item) > 0 {
                     StepperCapsule(
-                        count: countItems,
+                        count: countItems(item),
                         minus: { itemCart(item, -1) },
                         plus: { itemCart(item, 1) },
                         enabled: item.available
@@ -57,14 +51,14 @@ struct MenuItemTile: View {
                         .padding(8)
                 }
             }
-
-            Text(price(item.price))
-                .font(.title3.weight(.semibold))
             
             Text(item.name)
-                .font(.subheadline)
+                .font(.callout)
                 .foregroundStyle(.primary)
-                .frame(width: UIScreen.main.bounds.size.width * 0.4, alignment: .leading)
+                .frame(width: sizeOfImage, alignment: .leading)
+
+            Text(price(item.price))
+                .font(.subheadline.weight(.semibold))
         }
         .padding(12)
         .background(

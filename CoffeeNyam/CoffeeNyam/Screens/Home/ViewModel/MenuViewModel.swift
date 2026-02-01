@@ -43,10 +43,10 @@ class MenuViewModel: ObservableObject {
         sizes = [.init(name: "S", volume: 250, extraPrice: 0), .init(name: "M", volume: 350, extraPrice: 50), .init(name: "L", volume: 450, extraPrice: 150)]
         
         
-        items = [MenuItem(name: "Латте", price: 200, category: categories[0], sizes: sizes),
+        items = [MenuItem(name: "Латте", price: 200, category: categories[0], sizes: sizes, isFavorite: true),
                  MenuItem(name: "Капучино", price: 250, category: categories[0], sizes: sizes),
-                 MenuItem(name: "Эсперссо", price: 220, category: categories[0]),
-                 MenuItem(name: "Американо", price: 300, category: categories[0], sizes: [sizes[0], sizes[1]]),
+                 MenuItem(name: "Эсперссо", price: 220, category: categories[0], withMilk: false),
+                 MenuItem(name: "Американо", price: 300, category: categories[0], sizes: [sizes[0], sizes[1]], withMilk: false),
                  
                  MenuItem(name: "Трубочка", price: 500, category: categories[1]),
                  MenuItem(name: "Тирамису", price: 700, category: categories[1]),

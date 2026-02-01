@@ -16,11 +16,13 @@ struct MenuItem: Identifiable, Hashable {
     let imageURL: String = ""
     let baseImageURL: String = ""
     var available: Bool = true
+    var isFavorite: Bool = false
+    var withMilk: Bool = true
     
     var toppings: [Topping] = []
     var size: MenuItemSize? = nil
     
-    init(name: String, price: Double, category: MenuCategory, sizes: [MenuItemSize]? = nil, available: Bool = true, toppings: [Topping] = []) {
+    init(name: String, price: Double, category: MenuCategory, sizes: [MenuItemSize]? = nil, available: Bool = true, toppings: [Topping] = [], isFavorite: Bool = false, withMilk: Bool = true) {
         self.name = name
         self.price = price
         self.category = category
@@ -30,5 +32,7 @@ struct MenuItem: Identifiable, Hashable {
         if let firstSize = sizes?.first {
             self.size = firstSize
         }
+        self.isFavorite = isFavorite
+        self.withMilk = withMilk
     }
 }
