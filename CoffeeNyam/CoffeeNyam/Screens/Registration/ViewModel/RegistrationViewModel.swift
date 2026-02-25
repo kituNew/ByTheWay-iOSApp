@@ -11,6 +11,7 @@ import JWTDecode
 
 class RegistrationViewModel: ObservableObject {
     @Published var user: User?
+    @Published var isLoadingCode = false
     
     func register(email: String, password: String) {
         Task {
@@ -96,6 +97,89 @@ class RegistrationViewModel: ObservableObject {
     func zalushka(email: String) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             self?.user = User(id: UUID(), email: email)
+        }
+    }
+}
+
+
+
+extension RegistrationViewModel {
+    func isNumberValid(_ number: String) -> Bool {
+        let numberRegex = "^\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2}$"
+        return NSPredicate(format: "SELF MATCHES %@", numberRegex).evaluate(with: number)
+    }
+    
+    
+    func formatPhoneNumber(_ number: String) -> String {
+        if number.count == 2 || number.count == 0 {
+            return ""
+        }
+        
+        var digitsOnly = number.filter { $0.isNumber }
+        
+        if digitsOnly.hasPrefix("7") || digitsOnly.hasPrefix("8") {
+            digitsOnly.removeFirst()
+        }
+
+        if digitsOnly.count > 10 {
+            digitsOnly = String(digitsOnly.prefix(10))
+        }
+
+        var formattedNumber = "+7 "
+
+        if digitsOnly.count >= 3 {
+            formattedNumber += "(\(digitsOnly.prefix(3))"
+            digitsOnly.removeFirst(3)
+        } else if digitsOnly.count > 0 {
+            formattedNumber += "(\(digitsOnly)"
+            digitsOnly.removeAll()
+        }
+
+        if digitsOnly.count >= 3 {
+            formattedNumber += ") \(digitsOnly.prefix(3))"
+            digitsOnly.removeFirst(3)
+        } else if digitsOnly.count > 0 {
+            formattedNumber += ") \(digitsOnly)"
+            digitsOnly.removeAll()
+        }
+
+        if digitsOnly.count >= 2 {
+            formattedNumber += "-\(digitsOnly.prefix(2))"
+            digitsOnly.removeFirst(2)
+        } else if digitsOnly.count > 0 {
+            formattedNumber += "-\(digitsOnly)"
+            digitsOnly.removeAll()
+        }
+
+        if digitsOnly.count >= 2 {
+            formattedNumber += "-\(digitsOnly.prefix(2))"
+        } else if digitsOnly.count > 0 {
+            formattedNumber += "-\(digitsOnly)"
+            digitsOnly.removeAll()
+        }
+
+        return formattedNumber
+    }
+    
+    func formatCode(_ code: String) -> String {
+        guard code.count > 4 else {
+            return code
+        }
+        
+        return code
+    }
+}
+
+
+
+extension RegistrationViewModel {
+    func sendCode(phoneNumber: String) {
+        
+    }
+    
+    func checkCode(phoneNumber: String, code: String, ifValideCode: @escaping (() -> Void)) {
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) {
+            ifValideCode()
         }
     }
 }

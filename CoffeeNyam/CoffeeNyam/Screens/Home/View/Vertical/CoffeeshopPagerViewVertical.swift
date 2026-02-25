@@ -135,17 +135,22 @@ struct CoffeeshopPagerViewVertical: View {
                 .onPreferenceChange(RowHeightPreferenceKey.self) { h in
                     if h > 0, abs(rowHeight - h) > 0.5 { rowHeight = h }
                 }
+                
+                let promoIsCollapsed = collapseProgress >= 0.999
 
-                CollapsiblePromoStrip(collapseProgress: collapseProgress, onHeightMeasured: { h in
-                    if h > 0 { promoHeightMeasured = h }
-                },items: vm.seasonsItems,
-                  onAdd: { it in coordinator.presentedSheet = .menuTileDetails(tile: it) },
-                  addToCart: addToCart,
-                  itemCart: itemCart,
-                  countItems: countItems)
-                .frame(height: visiblePromoHeight, alignment: .top)
+                CollapsiblePromoImageCarousel(
+                    collapseProgress: collapseProgress,
+                    onHeightMeasured: { h in if h > 0 { promoHeightMeasured = h } },
+                    slides: vm.slides,
+                    onTap: { slide in }
+                )
+                .frame(height: promoHeightMeasured == 0 ? 190 : visiblePromoHeight, alignment: .top)
                 .clipped()
-                .background(.ultraThinMaterial)
+                .background(Color.white)
+                .allowsHitTesting(!promoIsCollapsed)
+                .accessibilityHidden(promoIsCollapsed)
+                .zIndex(0)
+
 
                 CategoryTabBarVertical(
                     categories: categories,
@@ -175,6 +180,7 @@ struct CoffeeshopPagerViewVertical: View {
                 .background(.ultraThinMaterial)
                 .offset(y: visiblePromoHeight)
                 .transaction { $0.animation = nil }
+                .zIndex(1)
             }
             .onReceive(ticker) { _ in tickEMA() }
             .onAppear {

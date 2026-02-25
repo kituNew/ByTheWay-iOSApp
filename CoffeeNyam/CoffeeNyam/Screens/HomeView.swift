@@ -61,6 +61,10 @@ struct HomeView: View {
             FavoritesView(viewModel: menuViewModel, addToCart: { cartViewModel.add($0) },
                           itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
                 .environmentObject(coordinator)
+        case .registrationCode(let phoneNumber):
+            RegistrationCodeView(phoneNumber: phoneNumber, isAuthenticated: $isAuthenticated)
+                .environmentObject(coordinator)
+                .environmentObject(registrationViewModel)
         }
     }
 }

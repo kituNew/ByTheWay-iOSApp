@@ -39,13 +39,15 @@ private struct CategoryPill: View {
     let isActive: Bool
 
     var body: some View {
-        let fill = isActive ? Color.secondary.opacity(0.3) : .clear
+        let fill = isActive ? Color.brandGreen : .clear
+        let fColor = isActive ? Color.white : Color.brandGreen
         
         Text(title)
             .font(.callout.weight(.medium))
             .padding(.vertical, 8)
             .padding(.horizontal, 14)
+            .foregroundColor(fColor)
             .background(fill)
-            .clipShape(Capsule())
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }

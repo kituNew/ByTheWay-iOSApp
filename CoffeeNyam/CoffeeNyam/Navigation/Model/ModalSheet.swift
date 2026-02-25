@@ -11,6 +11,7 @@ enum ModalSheet: Identifiable {
     case cartGetPay
     case profile
     case favorites
+    case registrationCode(phoneNumber: String)
     
     var id: Int {
         switch self {
@@ -24,6 +25,8 @@ enum ModalSheet: Identifiable {
             return 3
         case .profile:
             return 4
+        case .registrationCode:
+            return 5
         }
     }
 }

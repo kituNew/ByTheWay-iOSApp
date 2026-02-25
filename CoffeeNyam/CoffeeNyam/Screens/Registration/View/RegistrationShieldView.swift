@@ -2,167 +2,104 @@ import SwiftUI
 
 struct RegistrationView: View {
     @EnvironmentObject var coordinator: Coordinator
-    @EnvironmentObject var registrationViewModel: RegistrationViewModel
+    @EnvironmentObject var vm: RegistrationViewModel
     @Binding var isAuthenticated: Bool
     
-    @State var email: String = "1@1.ru"
-    @State var password: String = ""
-    @State var passwordCheck: String = ""
-    @State var isLogInPressed = false
+    @State private var phone: String = ""
     
-    @State private var isEmailValid: Bool = true
-    @State var isButtonPressed = false
-    @State private var isAnimating = false
-
+    @Environment(\.openURL) private var openURL
+    
+    private let brandGreen = Color(red: 0.23, green: 0.69, blue: 0.26)
+    private let subtitleGray = Color.black.opacity(0.55)
+    
     var body: some View {
-        VStack {
-            VStack {
-                if !isLogInPressed {
-                    Text("Войти в аккаунт")
-                        .font(.system(size: 24, weight: .semibold))
-                        .padding(16)
-                } else {
-                    Text("Регистрация")
-                        .font(.system(size: 24, weight: .semibold))
-                        .padding(16)
-                }
+        let isValid = vm.isNumberValid(phone)
+                    
+        VStack(spacing: 10) {
+            Text("Укажите телефон")
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundColor(brandGreen)
+                .padding(.top, 34)
+            
+            Text("Сможешь быстро оформлять заказы\nи выбирать пункт самовывоза")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(subtitleGray)
+                .multilineTextAlignment(.center)
+            
+            phoneField
+                .padding(.top, 36)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 22)
+        .frame(maxWidth: .infinity)
+        
+        Spacer()
+        
+        VStack(spacing: 12) {
+            Button {
+                let phoneNumber = "+" + phone.filter { ("0"..."9").contains($0) }
+                coordinator.presentedSheet = .registrationCode(phoneNumber: phoneNumber)
+            } label: {
+                Text("Отправить код в Telegram или СМС")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 56)
+                    .background(brandGreen)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .disabled(!isValid)
+            .opacity(isValid ? 1.0 : 0.6)
+            
+            VStack(spacing: 2) {
+                Text("Отправляя код, вы соглашаетесь")
+                    .font(.footnote)
+                    .foregroundColor(.black.opacity(0.45))
                 
-                TextField(" Электронная почта", text: $email)
-                    .accessibilityIdentifier("emailField")
-                    .padding()
-                    .frame(width: 406, height: 53)
-                    .background(.white)
-                    .cornerRadius(22)
-                    .padding(.bottom, 5)
-                    .autocapitalization(.none)
-                    .onChange(of: email) { _, newValue in
-                        isEmailValid = validateEmail(newValue)
+                HStack(spacing: 4) {
+                    Text("с")
+                        .font(.footnote)
+                        .foregroundColor(.black.opacity(0.45))
+                    
+                    Button {
+                        if let url = URL(string: "http://coffeenyam.ru/") {
+                            openURL(url)
+                        }
+                    } label: {
+                        Text("политикой конфиденциальности")
+                            .font(.footnote)
+                            .foregroundColor(brandGreen)
                     }
-                
-                if !isEmailValid {
-                    Text("Некорректный email")
-                        .foregroundColor(.red)
-                        .font(.caption)
-                        .padding(.leading, 20)
-                        .padding(.bottom, 5)
-                }
-                
-                SecureField(" Введите пароль", text: $password)
-                    .accessibilityIdentifier("passwordField")
-                    .padding()
-                    .frame(width: 406, height: 53)
-                    .background(.white)
-                    .cornerRadius(22)
-                    .padding(.bottom, 5)
-                
-                if isLogInPressed {
-                    SecureField(" Подтвердите пароль", text: $passwordCheck)
-                        .accessibilityIdentifier("passwordCheckField")
-                        .padding()
-                        .frame(width: 406, height: 53)
-                        .background(.white)
-                        .cornerRadius(22)
-                        .padding(.bottom, 5)
-                }
-                
-                if isButtonPressed {
-                    Circle()
-                        .trim(from: 0, to: 0.8) // Обрезаем круг для эффекта "полукольца"
-                        .stroke(
-                            AngularGradient(gradient: Gradient(colors: [.white, .gray, .white]), center: .center),
-                            lineWidth: 5
-                        )
-                        .frame(width: 25, height: 25)
-                        .rotationEffect(Angle(degrees: isAnimating ? 360 : 0))
-                        .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: isAnimating)
-                        .onAppear {
-                            isAnimating = true
-                        }
-                }
-                
-                if !isLogInPressed {
-                    Button(action: {
-                        isEmailValid = validateEmail(email)
-                        if isEmailValid {
-                            //TODO: Как будет готов бэк, убрать заглушки
-                            registrationViewModel.zalushka(email: email)
-                            //registrationViewModel.login(email: email, password: password)
-                            isButtonPressed = true
-                        }
-                    }, label: {
-                        Text("Войти")
-                            .frame(width: 166, height: 29)
-                            .background(Color.white)
-                            .foregroundColor(Color(red: 25/255, green: 33/255, blue: 38/255))
-                            .cornerRadius(22)
-                    })
-                    .disabled(!isEmailValid || isButtonPressed)
-                } else {
-                    Button(action: {
-                        isEmailValid = validateEmail(email)
-                        if password == passwordCheck && isEmailValid {
-                            registrationViewModel.zalushka(email: email)
-                            //registrationViewModel.register(email: email, password: password)
-                            isButtonPressed = true
-                        }
-                    }, label: {
-                        Text("Зарегистрироваться")
-                            .accessibilityIdentifier("submitRegistrationButton")
-                            .frame(width: 192, height: 35)
-                            .background(Color.white)
-                            .foregroundColor(Color(red: 25/255, green: 33/255, blue: 38/255))
-                            .cornerRadius(22)
-                    })
-                    .disabled(!isEmailValid || isButtonPressed)
+                    .buttonStyle(.plain)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            
-            HStack {
-                if !isLogInPressed {
-                    Button(action: {
-                        isLogInPressed.toggle()
-                        isButtonPressed = false
-                    }, label: {
-                        VStack {
-                            Text("Вы входите")
-                                .foregroundColor(Color(red: 25/255, green: 33/255, blue: 38/255))
-                            HStack {
-                                Text("Нет аккаунта? ")
-                                    .foregroundColor(Color(red: 25/255, green: 33/255, blue: 38/255))
-                                + Text("Зарегистрироваться")
-                                    .foregroundColor(Color(red: 47/255, green: 118/255, blue: 250/255))
-                            }
-                        }
-                        .padding()
-                    })
-                } else {
-                    Button(action: {
-                        isLogInPressed.toggle()
-                    }, label: {
-                        HStack {
-                            Text("Есть аккаунт? ")
-                                .foregroundColor(Color(red: 25/255, green: 33/255, blue: 38/255))
-                            + Text("Войти")
-                                .foregroundColor(Color(red: 47/255, green: 118/255, blue: 250/255))
-                        }
-                    })
-                }
-            }.accessibilityIdentifier("registerButton")
+            .multilineTextAlignment(.center)
         }
-        .background(Color(red: 248/255, green: 247/255, blue: 255/255))
-        .onChange(of: registrationViewModel.user) { _, _ in
-            if let user = registrationViewModel.user {
-                coordinator.user = user
-                withAnimation {
-                    isAuthenticated = true
-                }
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity)
+        .onChange(of: phone) { _, newValue in
+            let formatted = vm.formatPhoneNumber(newValue)
+            if formatted != newValue {
+                phone = formatted
             }
         }
     }
     
-    func validateEmail(_ email: String) -> Bool {
-        let emailRegEx = #"^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
-        return NSPredicate(format: "SELF MATCHES %@", emailRegEx).evaluate(with: email)
+    private var phoneField: some View {
+        TextField("Номер телефона", text: $phone)
+            .font(.system(size: 18, weight: .medium))
+            .keyboardType(.phonePad)
+            .textContentType(.telephoneNumber)
+            .foregroundColor(.black.opacity(0.75))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 32)
+            .frame(height: 56)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.black.opacity(0.10), lineWidth: 1)
+            )
+            .shadow(color: .black.opacity(0.10), radius: 6, x: 0, y: 2)
     }
 }

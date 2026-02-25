@@ -1,6 +1,8 @@
 //
-//  MenuItemTile.swift
+//  CollapsiblePromoImageCarousel.swift
 //  CoffeeNyam
+//
+//  Created by Zaitsev Vladislav on 04.02.2026.
 //
 
 import SwiftUI
@@ -17,28 +19,16 @@ struct MenuItemTile: View {
     private let sizeOfImage : CGFloat = UIScreen.main.bounds.size.width * 0.38
     static var width: CGFloat { UIScreen.main.bounds.size.width * 0.38 + 24 }
     static var height: CGFloat { UIScreen.main.bounds.size.width * 0.38 + 24 + 48 }
-
+    
     var body: some View {
         VStack(alignment: .leading) {
+            TimeBadge(text: "25" + " мин")
+            
             ZStack(alignment: .bottomTrailing) {
                 TileImage(imageURL: URL(string: item.imageURL), cornerRadius: imageRadius)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .frame(width: sizeOfImage, height: sizeOfImage)
+                    .frame(width: sizeOfImage, height: sizeOfImage*0.75)
                     .aspectRatio(1, contentMode: .fit)
-
-                
-                if countItems(item) > 0 {
-                    StepperCapsule(
-                        count: countItems(item),
-                        minus: { itemCart(item, -1) },
-                        plus: { itemCart(item, 1) },
-                        enabled: item.available
-                    )
-                    .padding(10)
-                } else {
-                    AddCircleButton(action: { addToCart(item) }, enabled: item.available)
-                        .padding(10)
-                }
             }
             .overlay(alignment: .topTrailing) {
                 if !item.available {
@@ -52,13 +42,34 @@ struct MenuItemTile: View {
                 }
             }
             
+            Text(price(item.price))
+                .font(.subheadline.weight(.semibold))
+            
             Text(item.name)
                 .font(.callout)
                 .foregroundStyle(.primary)
                 .frame(width: sizeOfImage, alignment: .leading)
-
-            Text(price(item.price))
-                .font(.subheadline.weight(.semibold))
+            
+            Group {
+                if countItems(item) > 0 {
+                    WideStepperBar(
+                        count: countItems(item),
+                        minus: { itemCart(item, -1) },
+                        plus: { itemCart(item, 1) },
+                        enabled: item.available,
+                        accent: .brandGreen
+                    )
+                    .frame(height: 10)
+                } else {
+                    WideAddBar(
+                        action: { addToCart(item) },
+                        enabled: item.available,
+                        accent: .brandGreen
+                    )
+                    .frame(height: 10)
+                }
+            }
+            .padding(.vertical, 8)
         }
         .padding(12)
         .background(
@@ -110,29 +121,44 @@ private struct TileImage: View {
     }
 
     private var placeholder: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(Color.secondary.opacity(0.08))
-            Image(systemName: "cup.and.saucer.fill")
-                .font(.largeTitle)
-                .foregroundStyle(.secondary.opacity(0.5))
-        }
+        Image("FoodMock")
+            .resizable()
+            .font(.largeTitle)
+            .foregroundStyle(.secondary.opacity(0.5))
     }
 }
 
-private struct AddCircleButton: View {
+
+private struct TimeBadge: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "clock")
+                .font(.system(size: 12, weight: .semibold))
+            Text(text)
+                .font(.system(size: 15, weight: .semibold))
+        }
+        .foregroundStyle(.secondary.opacity(0.55))
+        .accessibilityLabel("Время приготовления \(text)")
+    }
+}
+
+private struct WideAddBar: View {
     let action: () -> Void
-    var enabled: Bool = true
+    var enabled: Bool
+    let accent: Color
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "plus")
-                .font(.headline.weight(.bold))
-                .frame(width: 32, height: 32)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 30)
                 .background(
-                    Circle()
-                        .fill(.white)
-                        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(accent)
                 )
         }
         .buttonStyle(.plain)
@@ -142,44 +168,59 @@ private struct AddCircleButton: View {
     }
 }
 
-private struct StepperCapsule: View {
+private struct WideStepperBar: View {
     let count: Int
     let minus: () -> Void
     let plus: () -> Void
-    var enabled: Bool = true
+    var enabled: Bool
+    let accent: Color
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 18) {
             Button(action: minus) {
-                Image(systemName: "minus")
-                    .font(.subheadline.weight(.bold))
-                    .frame(width: 22, height: 22)
-                    .background(Circle().fill(Color(.systemGray6)))
+                ZStack {
+                    Circle()
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(.brandGreen)
+                    
+                    Image(systemName: "minus")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 18, height: 18)
+                }
             }
             .buttonStyle(.plain)
+            .padding(.leading, 4)
 
             Text("\(count)")
-                .font(.headline.monospacedDigit())
-                .frame(minWidth: 22)
+                .font(.system(size: 18, weight: .bold).monospacedDigit())
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
 
             Button(action: plus) {
-                Image(systemName: "plus")
-                    .font(.subheadline.weight(.bold))
-                    .frame(width: 22, height: 22)
-                    .background(Circle().fill(Color(.systemGray6)))
+                ZStack {
+                    Circle()
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(.brandGreen)
+                    
+                    Image(systemName: "plus")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 18, height: 18)
+                }
             }
             .buttonStyle(.plain)
+            .padding(.trailing, 4)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity)
+        .frame(height: 30)
         .background(
-            Capsule()
-                .fill(.white)
-                .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+            RoundedRectangle(cornerRadius: 12)
+                .fill(accent)
         )
         .opacity(enabled ? 1 : 0.35)
         .disabled(!enabled)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Количество в корзине")
+        .accessibilityLabel("Количество в корзине \(count)")
     }
 }

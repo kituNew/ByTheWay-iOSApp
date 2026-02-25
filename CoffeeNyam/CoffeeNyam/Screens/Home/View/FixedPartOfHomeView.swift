@@ -12,14 +12,14 @@ struct FixedPartOfHomeView: View {
     
     var body: some View {
         HStack {
-            CircleButton(size: 50, image: "heart.fill") {
-                coordinator.presentedSheet = .favorites
-            }
-            .padding(.leading, 16)
-            
-            Text("По-Пути")
-                .font(.system(size: 40, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .center)
+            Image("Logo")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(maxWidth: .infinity)
+                .frame(height: 32)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
             
             CircleButton(size: 50, image: "person.fill", pointer: 1.2) {
                 coordinator.presentedSheet = .profile
@@ -38,15 +38,14 @@ struct FixedPartOfHomeView: View {
             Button(action: action) {
                 ZStack {
                     Circle()
-                        .fill(.white)
-                        .shadow(color: .black.opacity(0.18), radius: 10, x: 0, y: 6)
+                        .fill(Color.brandGreen)
 
                     Circle()
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Color.black.opacity(0.10),
-                                    Color.black.opacity(0.03)
+                                    Color.white.opacity(0.02),
+                                    Color.white.opacity(0.1)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
@@ -54,13 +53,9 @@ struct FixedPartOfHomeView: View {
                         )
                         .padding(size * 0.02)
 
-                    Circle()
-                        .stroke(Color.black.opacity(0.10), lineWidth: 1)
-                        .padding(size * 0.02)
-
                     Image(systemName: image)
                         .font(.system(size: size * 0.34 * pointer, weight: .semibold))
-                        .foregroundStyle(Color.black.opacity(0.35))
+                        .foregroundStyle(Color.white)
                 }
                 .frame(width: size, height: size)
             }
