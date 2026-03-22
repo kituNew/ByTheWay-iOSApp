@@ -13,20 +13,4 @@ struct Topping: Identifiable, Hashable {
     let price: Double
     var imageURL: String? = nil
     var placeholderImage: String? = nil
-    var placeholderColor: (Int, Int, Int) = (0, 0, 0)
-    
-    func hash(into hasher: inout Hasher) {
-        id.hash(into: &hasher)
-        name.hash(into: &hasher)
-        price.hash(into: &hasher)
-        imageURL?.hash(into: &hasher)
-        placeholderImage?.hash(into: &hasher)
-        placeholderColor.0.hash(into: &hasher)
-        placeholderColor.1.hash(into: &hasher)
-        placeholderColor.2.hash(into: &hasher)
-    }
-    
-    static func == (lhs: Topping, rhs: Topping) -> Bool {
-        lhs.id == rhs.id
-    }
 }

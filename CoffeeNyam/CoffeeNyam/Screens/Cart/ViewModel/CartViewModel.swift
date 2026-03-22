@@ -10,6 +10,32 @@ import Combine
 
 class CartViewModel: ObservableObject {
     @Published var items = OrderedMap<MenuItem, Int>()
+    @Published var cutlery: Int = 1
+    @Published var address: Address = Address.nearestAddress ?? .firstAddress
+    @Published var deliveryAddress: String = ""
+    @Published var comment: String = ""
+    @Published var timeToGetOrder: Date? = nil
+    
+    var timeToCook: Int {
+        items.reduce(0) { partial, pair in
+            let (item, count) = pair
+            return max(partial, count * item.cookingTime)
+        }
+    }
+    
+    func makeOrder(mode: DeliveryMode) -> Order {
+        let newDate = Calendar.current.date(byAdding: .minute, value: timeToCook, to: Date()) ?? Date()
+        return Order(cart: items, cutlery: cutlery, address: mode == .delivery ? Address.nearestAddress ?? address : address, deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
+    }
+    
+    func resetInformation() {
+        items.removeAll()
+        cutlery = 1
+        address = Address.nearestAddress ?? .firstAddress
+        deliveryAddress = ""
+        comment = ""
+        timeToGetOrder = Date()
+    }
     
     func add(_ item: MenuItem) {
         items[item, default: 0] += 1

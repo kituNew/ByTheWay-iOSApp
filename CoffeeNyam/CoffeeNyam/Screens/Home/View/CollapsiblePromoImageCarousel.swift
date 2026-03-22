@@ -13,6 +13,10 @@ struct CollapsiblePromoImageCarousel: View {
 
     let slides: [PromoImageSlide]
     var onTap: ((PromoImageSlide) -> Void)? = nil
+    
+    @Binding var currentOrder: Order?
+    
+    var orderViewHeight: CGFloat
 
     var isAutoScrollEnabled: Bool = false
 
@@ -37,7 +41,8 @@ struct CollapsiblePromoImageCarousel: View {
     private var totalHeight: CGFloat {
         guard !slides.isEmpty else { return 0 }
         let dotsPart: CGFloat = slides.count > 1 ? (vSpacing + dotSize + dotsBottomPadding) : 0
-        return bannerHeight + dotsPart
+        let orderViewHeightFinal: CGFloat = currentOrder == nil ? 0 : orderViewHeight + 10
+        return bannerHeight + dotsPart + orderViewHeightFinal
     }
 
     var body: some View {
@@ -89,10 +94,21 @@ struct CollapsiblePromoImageCarousel: View {
                     .padding(.bottom, dotsBottomPadding)
                 }
             }
+            
+            if let currentOrderBinding = Binding($currentOrder) {
+                OrderView(currentOrder: currentOrderBinding, height: orderViewHeight, onHide: { currentOrder = nil })
+            }
         }
         .background(whiteBG)
         .onAppear {
             onHeightMeasured(totalHeight)
+            nextAutoScrollAllowedAt = isAutoScrollEnabled
+                ? Date().addingTimeInterval(autoScrollInterval)
+                : .distantFuture
+        }
+        .onChange(of: currentOrder) {
+            onHeightMeasured(totalHeight)
+            selection = min(selection, max(0, slides.count - 1))
             nextAutoScrollAllowedAt = isAutoScrollEnabled
                 ? Date().addingTimeInterval(autoScrollInterval)
                 : .distantFuture

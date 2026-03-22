@@ -25,7 +25,10 @@ struct MenuItemTile: View {
             TimeBadge(text: "25" + " мин")
             
             ZStack(alignment: .bottomTrailing) {
-                TileImage(imageURL: URL(string: item.imageURL), cornerRadius: imageRadius)
+                CustomAsyncImage(urlString: item.imageURL, placeholder: item.imagePlaseholder)
+                    .padding(10)
+                    .clipShape(RoundedRectangle(cornerRadius: imageRadius))
+                    .contentShape(RoundedRectangle(cornerRadius: imageRadius))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .frame(width: sizeOfImage, height: sizeOfImage*0.75)
                     .aspectRatio(1, contentMode: .fit)
@@ -85,49 +88,6 @@ struct MenuItemTile: View {
         String(format: "%.0f₽", minorUnits)
     }
 }
-
-
-private struct TileImage: View {
-    let imageURL: URL?
-    let cornerRadius: CGFloat
-
-    var body: some View {
-        Group {
-            if let url = imageURL {
-                AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
-                    switch phase {
-                    case .empty:
-                        ZStack {
-                            RoundedRectangle(cornerRadius: cornerRadius)
-                                .fill(Color.secondary.opacity(0.08))
-                            ProgressView()
-                        }
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    case .failure:
-                        placeholder
-                    @unknown default:
-                        placeholder
-                    }
-                }
-            } else {
-                placeholder
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
-    }
-
-    private var placeholder: some View {
-        Image("FoodMock")
-            .resizable()
-            .font(.largeTitle)
-            .foregroundStyle(.secondary.opacity(0.5))
-    }
-}
-
 
 private struct TimeBadge: View {
     let text: String

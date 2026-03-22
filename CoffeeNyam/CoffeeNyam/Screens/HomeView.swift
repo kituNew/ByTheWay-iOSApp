@@ -8,11 +8,30 @@
 import SwiftUI
 
 struct HomeView: View {
-    @StateObject var coordinator = Coordinator()
-    @StateObject var registrationViewModel = RegistrationViewModel()
-    @StateObject var menuViewModel = MenuViewModel()
-    @StateObject var cartViewModel = CartViewModel()
-    @State var isAuthenticated: Bool = true
+    private let networkService: NetworkService
+
+    @StateObject private var coordinator: Coordinator
+    @StateObject private var registrationViewModel: RegistrationViewModel
+    @StateObject private var menuViewModel: MenuViewModel
+    @StateObject private var cartViewModel: CartViewModel
+    private var locationService: LocationService
+
+    @State private var isAuthenticated: Bool = true
+
+    init(networkService: NetworkService = NetworkService()) {
+        self.networkService = networkService
+
+        _coordinator = StateObject(wrappedValue: Coordinator())
+        _registrationViewModel = StateObject(
+            wrappedValue: RegistrationViewModel(networkService: networkService)
+        )
+        _menuViewModel = StateObject(wrappedValue: MenuViewModel())
+        _cartViewModel = StateObject(wrappedValue: CartViewModel())
+        
+        CustomAsyncImage.loadImage = networkService.downloadImage
+        
+        locationService = LocationService()
+    }
     
     var body: some View {
         Group {
@@ -27,19 +46,33 @@ struct HomeView: View {
                     
                     CoffeeshopPagerViewVertical(vm: menuViewModel, addToCart: { cartViewModel.add($0) },
                                                 itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
-                        .environmentObject(coordinator)
-                        .overlay(
-                            CartView()
-                                .environmentObject(cartViewModel)
-                                .environmentObject(coordinator)
-                            ,
-                            alignment: .bottomTrailing
-                        )
+                    .environmentObject(coordinator)
+                    .overlay(
+                        CartView()
+                            .environmentObject(cartViewModel)
+                            .environmentObject(coordinator)
+                        ,
+                        alignment: .bottomTrailing
+                    )
                 }
             }
         }
         .sheet(item: $coordinator.presentedSheet) { sheet in
             sheetView(for: sheet)
+        }
+        .onAppear {
+            locationService.requestCurrentLocation { location in
+                guard let location else {
+//                    print("Локацию получить не удалось")
+                    return
+                }
+
+//                print(location.coordinate.latitude)
+//                print(location.coordinate.longitude)
+                
+                Address.calcuateNearest(to: location)
+//                print("Ближайшее кафе: \(Address.nearestAddress?.rawValue ?? "Не удалось найти")")
+            }
         }
     }
     
@@ -47,9 +80,11 @@ struct HomeView: View {
     func sheetView(for sheet: ModalSheet) -> some View {
         switch sheet {
         case .menuTileDetails(let item):
-            MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, toppings: menuViewModel.categoryToToppings[item.category] ?? [:])
+//            MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, toppings: menuViewModel.categoryToToppings[item.category] ?? [:])
+            MenuTileDetailsNew(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, possibleToppings: menuViewModel.categoryToToppings[item.category] ?? [])
+//            Text(item.name)
         case .cartDetails:
-            CartDetails(close: { coordinator.presentedSheet = nil }, toPay: { coordinator.presentedSheet = .cartGetPay }, toppings: { menuViewModel.categoryToToppings[$0.category] ?? [:]} )
+            CartDetails(close: { coordinator.presentedSheet = nil }, toPay: { coordinator.presentedSheet = .cartGetPay }, toppings: { menuViewModel.categoryToToppings[$0.category] ?? []}, setOrder: menuViewModel.setOrder)
                 .environmentObject(cartViewModel)
         case .cartGetPay:
             CartGetPayView(close: { coordinator.presentedSheet = nil })
@@ -58,9 +93,10 @@ struct HomeView: View {
             ProfileView(viewModel: menuViewModel)
                 .environmentObject(coordinator)
         case .favorites:
-            FavoritesView(viewModel: menuViewModel, addToCart: { cartViewModel.add($0) },
-                          itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
-                .environmentObject(coordinator)
+            EmptyView()
+//            FavoritesView(viewModel: menuViewModel, addToCart: { cartViewModel.add($0) },
+//                          itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
+//                .environmentObject(coordinator)
         case .registrationCode(let phoneNumber):
             RegistrationCodeView(phoneNumber: phoneNumber, isAuthenticated: $isAuthenticated)
                 .environmentObject(coordinator)

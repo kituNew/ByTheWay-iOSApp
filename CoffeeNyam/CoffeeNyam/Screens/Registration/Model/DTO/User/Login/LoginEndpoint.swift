@@ -15,8 +15,12 @@ struct LoginEndpoint: Endpoint {
     var method = HTTPMethod.post
 
     var headers: [String: String]?
+    
+    var queryParameters: [String : String]?
 
     var loginString: String? // = "Admin:hashedpassword"
     
     var isTokenRequired: Bool = false
+    
+    var token: String?
 }

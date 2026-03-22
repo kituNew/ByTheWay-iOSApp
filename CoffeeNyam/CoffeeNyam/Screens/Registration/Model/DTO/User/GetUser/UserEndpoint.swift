@@ -17,10 +17,14 @@ struct UserEndpoint: Endpoint {
     var method = HTTPMethod.get
 
     var headers: [String: String]?
+    
+    var queryParameters: [String : String]?
 
     var loginString: String? // = "Admin:hashedpassword"
     
     var isTokenRequired: Bool = true
+    
+    var token: String?
     
     init(userId: String) {
         self.userId = userId

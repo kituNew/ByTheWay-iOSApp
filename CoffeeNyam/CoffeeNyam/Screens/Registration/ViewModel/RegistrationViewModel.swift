@@ -12,6 +12,11 @@ import JWTDecode
 class RegistrationViewModel: ObservableObject {
     @Published var user: User?
     @Published var isLoadingCode = false
+    @Published var networkService: NetworkService
+    
+    init(networkService: NetworkService) {
+        self.networkService = networkService
+    }
     
     func register(email: String, password: String) {
         Task {
@@ -20,7 +25,7 @@ class RegistrationViewModel: ObservableObject {
                 // TODO: эта часть вообще не рабочая, так как Бэк никогда не успевает создать токен, нужно по-хоррошему договориться, чтобы запись в бд возвращала токен и как мы договоримся эту часть нужно переделать, а пока так
                 let newToken = try await getTocken(email: email, password: password)
                 
-                NetworkService.shared.token = newToken
+                TokenViewModel.shared.setToken(newToken)
                 
                 let jwt = try decode(jwt: newToken)
                 guard let idUser = jwt["sub"].string else { return }
@@ -39,7 +44,7 @@ class RegistrationViewModel: ObservableObject {
         let registerEndpoint = RegisterEndpoint()
         let registerRequest = RegisterRequest(email: email, password: password)
         
-        let registerResponses: UserDTO = try await NetworkService.shared.request(
+        let registerResponses: UserDTO = try await networkService.request(
             endpoint: registerEndpoint,
             requestDTO: registerRequest
         )
@@ -51,7 +56,7 @@ class RegistrationViewModel: ObservableObject {
         let loginEndpoint = LoginEndpoint()
         let loginRequest = LoginRequest(email: email, password: password)
         
-        let loginResponses: TokenDTO = try await NetworkService.shared.request(
+        let loginResponses: TokenDTO = try await networkService.request(
             endpoint: loginEndpoint,
             requestDTO: loginRequest
         )
@@ -64,33 +69,27 @@ class RegistrationViewModel: ObservableObject {
             do {
                 let newToken = try await getTocken(email: email, password: password)
                 print(newToken)
-                NetworkService.shared.token = newToken //TODO: Починить KeyChain
-                loadUser(newToken)
+                TokenViewModel.shared.setToken(newToken) //TODO: Починить KeyChain
+                try await loadUser(newToken)
             } catch {
                 print(error)
             }
         }
     }
     
-    func loadUser(_ token: String) {
-        Task {
-            do {
-                let jwt = try decode(jwt: token) //TODO: Сделать проверку подписи
-                guard let idUser = jwt["sub"].string else { return }
-                
-                let userEndpoint = UserEndpoint(userId: idUser)
-                let userRequest = UserRequest()
-                
-                let userResponses: UserDTO = try await NetworkService.shared.request(
-                    endpoint: userEndpoint,
-                    requestDTO: userRequest
-                )
-                await MainActor.run {
-                    user = User(dto: userResponses)
-                }
-            } catch {
-                print(error)
-            }
+    func loadUser(_ token: String) async throws {
+        let jwt = try decode(jwt: token) //TODO: Сделать проверку подписи
+        guard let idUser = jwt["sub"].string else { return }
+        
+        let userEndpoint = UserEndpoint(userId: idUser)
+        let userRequest = UserRequest()
+        
+        let userResponses: UserDTO = try await networkService.request(
+            endpoint: userEndpoint,
+            requestDTO: userRequest
+        )
+        await MainActor.run {
+            user = User(dto: userResponses)
         }
     }
     

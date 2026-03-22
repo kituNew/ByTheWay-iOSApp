@@ -13,8 +13,10 @@ protocol Endpoint {
     var path: String { get }
     var method: String { get }
     var headers: [String: String]? { get }
+    var queryParameters: [String: String]? { get }
     var loginString: String? { get }
     var isTokenRequired: Bool { get }
+    var token: String? { get }
 }
 
 protocol RequestDTO: Encodable {}

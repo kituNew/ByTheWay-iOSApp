@@ -21,20 +21,20 @@ class Coordinator: ObservableObject {
         presentedSheet = nil
     }
     
-    func updateUser() {
-        Task {
-            let userEndpoint = UserPatchEndpoint(userId: user.id.uuidString)
-            let userRequest = UserDTO(user: user)
-            
-            do {
-                let _: UserDTO = try await NetworkService.shared.request(
-                    endpoint: userEndpoint,
-                    requestDTO: userRequest
-                )
-                //print(respone)
-            } catch {
-                print(error)
-            }
-        }
-    }
+//    func updateUser() {
+//        Task {
+//            let userEndpoint = UserPatchEndpoint(userId: user.id.uuidString)
+//            let userRequest = UserDTO(user: user)
+//            
+//            do {
+//                let _: UserDTO = try await NetworkService.shared.request(
+//                    endpoint: userEndpoint,
+//                    requestDTO: userRequest
+//                )
+//                //print(respone)
+//            } catch {
+//                print(error)
+//            }
+//        }
+//    }
 }

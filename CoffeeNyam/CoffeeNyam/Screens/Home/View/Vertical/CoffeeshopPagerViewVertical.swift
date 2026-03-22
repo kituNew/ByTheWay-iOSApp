@@ -80,6 +80,11 @@ struct CoffeeshopPagerViewVertical: View {
     private let snapHiClose: CGFloat = 0.985
 
     private let screenScale: CGFloat = UIScreen.main.scale
+    
+    
+    private let orderViewHeight: CGFloat = 170
+    
+    var currentMeasured: CGFloat { vm.currentOrder == nil ? 189 : 199 + orderViewHeight }
 
     private var visiblePromoHeight: CGFloat {
         let raw = promoHeightMeasured * max(0, min(1, 1 - collapseProgress))
@@ -142,14 +147,19 @@ struct CoffeeshopPagerViewVertical: View {
                     collapseProgress: collapseProgress,
                     onHeightMeasured: { h in if h > 0 { promoHeightMeasured = h } },
                     slides: vm.slides,
-                    onTap: { slide in }
+                    onTap: { slide in },
+                    currentOrder: $vm.currentOrder,
+                    orderViewHeight: orderViewHeight
                 )
-                .frame(height: promoHeightMeasured == 0 ? 190 : visiblePromoHeight, alignment: .top)
+                .frame(height: promoHeightMeasured == 0 ? currentMeasured : visiblePromoHeight, alignment: .top)
                 .clipped()
                 .background(Color.white)
                 .allowsHitTesting(!promoIsCollapsed)
                 .accessibilityHidden(promoIsCollapsed)
                 .zIndex(0)
+                .onChange(of: promoHeightMeasured) {
+                    print(promoHeightMeasured)
+                }
 
 
                 CategoryTabBarVertical(
@@ -190,6 +200,13 @@ struct CoffeeshopPagerViewVertical: View {
                         withoutAnimation { targetProgress = 0; collapseProgress = 0 }
                         proxy.scrollTo(headerID(for: firstID), anchor: .top)
                     }
+                }
+            }
+            .onChange(of: vm.currentOrder) {
+                if let order = vm.currentOrder {
+                    print(order)
+                } else {
+                    print("Пиздец...")
                 }
             }
         }
