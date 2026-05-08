@@ -7,10 +7,15 @@
 
 import Foundation
 
-struct User: Identifiable, Hashable, Codable {
+struct User: Identifiable, Hashable {
     var id: UUID
-    var phone: String?
-    var email: String
+    var name: String?
+    var phone: String
+    var email: String?
+    
+    var orders: [Order] = []
+    var myAddress: String?
+    
     
     init(dto: UserDTO) {
         if let uuid = UUID(uuidString: dto.id) {
@@ -24,8 +29,8 @@ struct User: Identifiable, Hashable, Codable {
     
     init(
         id: UUID,
-        phone: String? = nil,
-        email: String,
+        phone: String,
+        email: String? = nil,
     ) {
         self.id = id
         self.phone = phone

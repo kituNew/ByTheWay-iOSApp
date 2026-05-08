@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Order: Identifiable, Equatable {
+struct Order: Identifiable, Equatable, Hashable {
     let id: UUID = UUID()
     let cart: OrderedMap<MenuItem, Int>
     let cutlery: Int

@@ -16,10 +16,11 @@ struct HomeView: View {
     @StateObject private var cartViewModel: CartViewModel
     private var locationService: LocationService
 
-    @State private var isAuthenticated: Bool = true
+    @State private var isAuthenticated: Bool
 
     init(networkService: NetworkService = NetworkService()) {
         self.networkService = networkService
+        _isAuthenticated = State(initialValue: true) // мяу
 
         _coordinator = StateObject(wrappedValue: Coordinator())
         _registrationViewModel = StateObject(
@@ -29,6 +30,7 @@ struct HomeView: View {
         _cartViewModel = StateObject(wrappedValue: CartViewModel())
         
         CustomAsyncImage.loadImage = networkService.downloadImage
+        TokenViewModel.shared.networkService = networkService
         
         locationService = LocationService()
     }
@@ -57,10 +59,24 @@ struct HomeView: View {
                 }
             }
         }
-        .sheet(item: $coordinator.presentedSheet) { sheet in
+        .sheet(item: coordinator.regularSheetBinding) { sheet in
+            sheetView(for: sheet)
+        }
+        .fullScreenCover(item: coordinator.fullScreenBinding) { sheet in
             sheetView(for: sheet)
         }
         .onAppear {
+            cartViewModel.setAddress = coordinator.setAddress
+            cartViewModel.getAddress = coordinator.getAddress
+            cartViewModel.addOrder = coordinator.addOrder
+            
+            coordinator.logout = {
+                isAuthenticated = false
+                TokenViewModel.shared.setToken(nil)
+                coordinator.presentedSheet = nil
+                coordinator.deliteUser()
+            }
+            
             locationService.requestCurrentLocation { location in
                 guard let location else {
 //                    print("Локацию получить не удалось")

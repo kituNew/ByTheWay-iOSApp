@@ -32,7 +32,7 @@ class RegistrationViewModel: ObservableObject {
                 guard let idUserUUID = UUID(uuidString: idUser) else { return }
                 
                 await MainActor.run {
-                    user = User(id: idUserUUID, email: email)
+                    user = User(id: idUserUUID, phone: email)
                 }
             } catch {
                 print(error)
@@ -93,9 +93,9 @@ class RegistrationViewModel: ObservableObject {
         }
     }
     
-    func zalushka(email: String) {
+    func zalushka(phone: String) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            self?.user = User(id: UUID(), email: email)
+            self?.user = User(id: UUID(), phone: phone)
         }
     }
 }

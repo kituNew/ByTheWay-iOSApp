@@ -5,7 +5,7 @@
 //  Created by Zaitsev Vladislav on 02.07.2025.
 //
 
-enum ModalSheet: Identifiable {
+enum ModalSheet: Identifiable, Equatable {
     case menuTileDetails(tile: MenuItem)
     case cartDetails
     case cartGetPay
@@ -28,5 +28,14 @@ enum ModalSheet: Identifiable {
         case .registrationCode:
             return 5
         }
+    }
+}
+
+extension ModalSheet {
+    var isProfile: Bool {
+        if case .profile = self {
+            return true
+        }
+        return false
     }
 }

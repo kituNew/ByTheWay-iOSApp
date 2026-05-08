@@ -16,6 +16,10 @@ class CartViewModel: ObservableObject {
     @Published var comment: String = ""
     @Published var timeToGetOrder: Date? = nil
     
+    lazy var getAddress: () -> String = { "" }
+    lazy var setAddress: (String) -> Void = { _ in }
+    lazy var addOrder: (Order) -> Void = { _ in }
+    
     var timeToCook: Int {
         items.reduce(0) { partial, pair in
             let (item, count) = pair
@@ -25,7 +29,9 @@ class CartViewModel: ObservableObject {
     
     func makeOrder(mode: DeliveryMode) -> Order {
         let newDate = Calendar.current.date(byAdding: .minute, value: timeToCook, to: Date()) ?? Date()
-        return Order(cart: items, cutlery: cutlery, address: mode == .delivery ? Address.nearestAddress ?? address : address, deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
+        let order = Order(cart: items, cutlery: cutlery, address: mode == .delivery ? Address.nearestAddress ?? address : address, deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
+        addOrder(order)
+        return order
     }
     
     func resetInformation() {

@@ -86,6 +86,7 @@ struct CartDetails: View {
             ) {
                 let order = vm.makeOrder(mode: mode)
                 setOrder(order)
+                vm.setAddress(vm.deliveryAddress)
                 vm.resetInformation()
                 close()
             }
@@ -94,6 +95,7 @@ struct CartDetails: View {
         }
         .onAppear {
             vm.address = Address.nearestAddress ?? .firstAddress
+            vm.deliveryAddress = vm.getAddress()
         }
     }
     

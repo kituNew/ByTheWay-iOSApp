@@ -9,8 +9,8 @@ import Foundation
 
 struct UserDTO: Codable {
     var id: String
-    var phone: String?
-    var email: String
+    var phone: String
+    var email: String?
     
     init(user: User) {
         self.id = user.id.uuidString
@@ -20,8 +20,8 @@ struct UserDTO: Codable {
     
     init(
         id: String,
-        phone: String? = nil,
-        email: String,
+        phone: String,
+        email: String? = nil,
     ) {
         self.id = id
         self.phone = phone
