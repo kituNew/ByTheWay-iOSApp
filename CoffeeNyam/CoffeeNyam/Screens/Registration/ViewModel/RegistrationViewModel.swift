@@ -7,183 +7,75 @@
 
 import Foundation
 import Combine
-import JWTDecode
 
 class RegistrationViewModel: ObservableObject {
-    @Published var user: User?
     @Published var isLoadingCode = false
-    @Published var networkService: NetworkService
+    let networkService: NetworkServiceProtocol
+    let tokenViewModel: TokenViewModelProtocol
     
-    init(networkService: NetworkService) {
+    let phoneFormatter: Formatter
+    let codeFormatter: Formatter
+    let phoneValidator: Validator
+    
+    init(networkService: NetworkServiceProtocol,
+         tokenViewModel: TokenViewModelProtocol,
+    
+         phoneFormatter: Formatter = PhoneFormatter(),
+         codeFormatter: Formatter = CodeFormatter(),
+         phoneValidator: Validator = PhoneValidator()
+    ) {
         self.networkService = networkService
+        self.tokenViewModel = tokenViewModel
+        
+        self.phoneFormatter = phoneFormatter
+        self.codeFormatter = codeFormatter
+        self.phoneValidator = phoneValidator
     }
     
-    func register(email: String, password: String) {
+    func sendUser(phone: String, completion: @escaping (Bool) -> Void) {
         Task {
             do {
-                let _: UserDTO = try await GiveUserToDB(email: email, password: password)
-                // TODO: эта часть вообще не рабочая, так как Бэк никогда не успевает создать токен, нужно по-хоррошему договориться, чтобы запись в бд возвращала токен и как мы договоримся эту часть нужно переделать, а пока так
-                let newToken = try await getTocken(email: email, password: password)
-                
-                TokenViewModel.shared.setToken(newToken)
-                
-                let jwt = try decode(jwt: newToken)
-                guard let idUser = jwt["sub"].string else { return }
-                guard let idUserUUID = UUID(uuidString: idUser) else { return }
-                
-                await MainActor.run {
-                    user = User(id: idUserUUID, phone: email)
+                let response: PhoneRespone = try await networkService.request(
+                    endpoint: PhoneEndpoint(),
+                    requestDTO: PhoneRequest(phone: phone)
+                )
+                completion(response.message == "SMS code sent")
+            } catch {
+                print(error)
+                completion(false)
+            }
+        }
+    }
+    
+    func checkCode(phoneNumber: String, code: String, ifInvalideCode: @escaping (() -> Void), ifValideCode: @escaping (() -> Void)) {
+        Task {
+            do {
+                let response: CodeRespone = try await networkService.request(
+                    endpoint: CodeEndpoint(phone: phoneNumber, code: code),
+                    requestDTO: CodeRequest()
+                )
+                if response.valide, let token = response.token {
+                    tokenViewModel.setToken(token)
+                    ifValideCode()
+                } else {
+                    ifInvalideCode()
                 }
             } catch {
-                print(error)
+                ifInvalideCode()
             }
         }
     }
     
-    func GiveUserToDB(email: String, password: String) async throws -> UserDTO {
-        let registerEndpoint = RegisterEndpoint()
-        let registerRequest = RegisterRequest(email: email, password: password)
-        
-        let registerResponses: UserDTO = try await networkService.request(
-            endpoint: registerEndpoint,
-            requestDTO: registerRequest
-        )
-        
-        return registerResponses
-    }
-    
-    func getTocken(email: String, password: String) async throws -> String {
-        let loginEndpoint = LoginEndpoint()
-        let loginRequest = LoginRequest(email: email, password: password)
-        
-        let loginResponses: TokenDTO = try await networkService.request(
-            endpoint: loginEndpoint,
-            requestDTO: loginRequest
-        )
-        
-        return loginResponses.token
-    }
-    
-    func login(email: String, password: String) {
-        Task {
-            do {
-                let newToken = try await getTocken(email: email, password: password)
-                print(newToken)
-                TokenViewModel.shared.setToken(newToken) //TODO: Починить KeyChain
-                try await loadUser(newToken)
-            } catch {
-                print(error)
-            }
-        }
-    }
-    
-    func loadUser(_ token: String) async throws {
-        let jwt = try decode(jwt: token) //TODO: Сделать проверку подписи
-        guard let idUser = jwt["sub"].string else { return }
-        
-        let userEndpoint = UserEndpoint(userId: idUser)
-        let userRequest = UserRequest()
-        
-        let userResponses: UserDTO = try await networkService.request(
-            endpoint: userEndpoint,
-            requestDTO: userRequest
-        )
-        await MainActor.run {
-            user = User(dto: userResponses)
-        }
-    }
-    
-    func zalushka(phone: String) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            self?.user = User(id: UUID(), phone: phone)
-        }
-    }
-}
-
-
-
-extension RegistrationViewModel {
-    func isNumberValid(_ number: String) -> Bool {
-        let numberRegex = "^\\+7 \\(\\d{3}\\) \\d{3}-\\d{2}-\\d{2}$"
-        return NSPredicate(format: "SELF MATCHES %@", numberRegex).evaluate(with: number)
-    }
-    
-    
-    func formatPhoneNumber(_ number: String) -> String {
-        if number.count == 2 || number.count == 0 {
-            return ""
-        }
-        
-        var digitsOnly = number.filter { $0.isNumber }
-        
-        if digitsOnly.hasPrefix("7") || digitsOnly.hasPrefix("8") {
-            digitsOnly.removeFirst()
-        }
-
-        if digitsOnly.count > 10 {
-            digitsOnly = String(digitsOnly.prefix(10))
-        }
-
-        var formattedNumber = "+7 "
-
-        if digitsOnly.count >= 3 {
-            formattedNumber += "(\(digitsOnly.prefix(3))"
-            digitsOnly.removeFirst(3)
-        } else if digitsOnly.count > 0 {
-            formattedNumber += "(\(digitsOnly)"
-            digitsOnly.removeAll()
-        }
-
-        if digitsOnly.count >= 3 {
-            formattedNumber += ") \(digitsOnly.prefix(3))"
-            digitsOnly.removeFirst(3)
-        } else if digitsOnly.count > 0 {
-            formattedNumber += ") \(digitsOnly)"
-            digitsOnly.removeAll()
-        }
-
-        if digitsOnly.count >= 2 {
-            formattedNumber += "-\(digitsOnly.prefix(2))"
-            digitsOnly.removeFirst(2)
-        } else if digitsOnly.count > 0 {
-            formattedNumber += "-\(digitsOnly)"
-            digitsOnly.removeAll()
-        }
-
-        if digitsOnly.count >= 2 {
-            formattedNumber += "-\(digitsOnly.prefix(2))"
-        } else if digitsOnly.count > 0 {
-            formattedNumber += "-\(digitsOnly)"
-            digitsOnly.removeAll()
-        }
-
-        return formattedNumber
-    }
-    
-    func formatCode(_ code: String) -> String {
-        guard code.count > 4 else {
-            return code
-        }
-        
-        return code
-    }
-}
-
-
-
-extension RegistrationViewModel {
-    func sendCode(phoneNumber: String) {
-        
-    }
-    
-    func checkCode(phoneNumber: String, code: String, ifValideCode: @escaping (() -> Void)) {
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) {
+    func mockCheckCode(phoneNumber: String, code: String, ifInvalideCode: @escaping (() -> Void), ifValideCode: @escaping (() -> Void)) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             ifValideCode()
         }
     }
+    
+    
+    func formatPhoneNumber(_ number: String) -> String { phoneFormatter.format(number) }
+    
+    func formatCode(_ code: String) -> String { codeFormatter.format(code) }
+    
+    func isNumberValid(_ number: String) -> Bool { phoneValidator.isValid(number) }
 }
-
-
-//1. ПОСТ: Закидывание пользователя в БД
-//2. ПОСТ: возвращение токина по email и password
-//3. ГЕТ: получение информации о пользователе по токину

@@ -5,34 +5,49 @@
 //  Created by Zaitsev Vladislav on 10.03.2026.
 //
 
-class TokenViewModel {
-    private var token: String?
+class TokenViewModel: TokenViewModelProtocol {
+    let keychain = KeychainStore()
     
-    static let shared = TokenViewModel()
-    
-    var networkService: NetworkService? = nil
-    
-    private init() {}
-    
-    func setToken(_ token: String?) {
-        self.token = token
+    weak var networkService: NetworkServiceProtocol?
+        
+    func setToken(_ token: String) {
+        do {
+            try keychain.save(token, for: "accessToken")
+        } catch {
+            print("Failed to save token to Keychain: \(error)")
+        }
     }
     
     func getToken() -> String? {
-        return token
+        return try? keychain.read(for: "accessToken")
     }
     
-    func delite(logout: @escaping () -> Void) {
-        //guard let networkService = networkService, let token = token else { return }
+    func deliteToken() {
+        do {
+            try keychain.delete(for: "accessToken")
+        } catch {
+            print("Failed to delete token from Keychain: \(error)")
+        }
+    }
+    
+    func refreshToken(falture: (() -> Void)? = nil) {
+        guard let networkService = networkService, let token = getToken() else { return }
         
-//        Task {
-//            do {
-//                //let _: Response = try await networkService.request(endpoint: Endpoint, requestDTO: Request)
-//                logout()
-//            } catch {
-//                print(error)
-//            }
-//        }
-        logout()
+        Task {
+            do {
+                let tokenResponse: RefreshRespone = try await networkService.request(
+                    endpoint: RefreshEndpoint(),
+                    requestDTO: RefreshRequest(oldToken: token)
+                )
+                if let newToken = tokenResponse.token, newToken != token {
+                    await MainActor.run {
+                        setToken(newToken)
+                    }
+                }
+            } catch {
+                falture?()
+                print(error)
+            }
+        }
     }
 }

@@ -1,0 +1,12 @@
+//
+//  RefreshRespone.swift
+//  CoffeeNyam
+//
+//  Created by Zaitsev Vladislav on 04.04.2026.
+//
+
+struct RefreshRespone: ResponseDTO {
+    let token: String?
+    let message: String?
+    let details: String?
+}

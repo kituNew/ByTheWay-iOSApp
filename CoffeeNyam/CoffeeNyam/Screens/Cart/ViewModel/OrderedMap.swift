@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct OrderedMap<Key: Hashable, Value>: ExpressibleByDictionaryLiteral, Sequence, Hashable, Identifiable, Equatable {
+public struct OrderedMap<Key: Hashable, Value: Hashable>: ExpressibleByDictionaryLiteral, Sequence, Hashable, Identifiable, Equatable {
     public var id = UUID()
     private var dict: [Key: Value] = [:]
     private var order: [Key] = []
@@ -18,13 +18,15 @@ public struct OrderedMap<Key: Hashable, Value>: ExpressibleByDictionaryLiteral, 
     }
     
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-//        hasher.combine(dict)
-//        hasher.combine(order)
+        for key in order {
+            hasher.combine(key)
+            hasher.combine(dict[key]!)
+        }
     }
     
-    static public func == (lhs: OrderedMap<Key, Value>, rhs: OrderedMap<Key, Value>) -> Bool {
-        return lhs.id == rhs.id
+    public static func == (lhs: OrderedMap<Key, Value>, rhs: OrderedMap<Key, Value>) -> Bool {
+        lhs.order == rhs.order &&
+        lhs.order.allSatisfy { lhs.dict[$0] == rhs.dict[$0] }
     }
 
     public var count: Int { dict.count }
@@ -164,3 +166,8 @@ extension OrderedMap: Collection {
     }
 }
 
+extension OrderedMap where Value == Int {
+    public mutating func add(_ key: Key, count: Int = 1) {
+        self[key, default: 0] += count
+    }
+}

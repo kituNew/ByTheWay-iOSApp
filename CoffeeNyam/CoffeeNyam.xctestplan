@@ -1,0 +1,45 @@
+{
+  "configurations" : [
+    {
+      "id" : "884BA6FB-E10F-49A2-9D2F-8C4AE4AD60FB",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:CoffeeNyam.xcodeproj",
+      "identifier" : "312FB7912E7C4988001A4BE2",
+      "name" : "CoffeeNyam"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "skippedTests" : {
+        "suites" : [
+          {
+            "name" : "CoffeeNyamTests"
+          }
+        ]
+      },
+      "target" : {
+        "containerPath" : "container:CoffeeNyam.xcodeproj",
+        "identifier" : "3110919A2F97BB000039E0AF",
+        "name" : "CoffeeNyamTests"
+      }
+    },
+    {
+      "enabled" : false,
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:CoffeeNyam.xcodeproj",
+        "identifier" : "311091A72F97BB370039E0AF",
+        "name" : "CoffeeNyamUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -38,6 +38,12 @@ struct RegistrationView: View {
         VStack(spacing: 12) {
             Button {
                 let phoneNumber = "+" + phone.filter { ("0"..."9").contains($0) }
+//                MARK: Разкоментировать когда подключится бэк
+//                vm.sendUser(phone: phoneNumber) { isSend in
+//                    if isSend {
+//                        coordinator.presentedSheet = .registrationCode(phoneNumber: phoneNumber)
+//                    }
+//                }
                 coordinator.presentedSheet = .registrationCode(phoneNumber: phoneNumber)
             } label: {
                 Text("Отправить код в Telegram или СМС")

@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "c3bc39a23684e39a97364a8bb62e738a.jpeg",
+      "filename" : "Banner.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "c3bc39a23684e39a97364a8bb62e738a 1.jpeg",
+      "filename" : "Banner@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "c3bc39a23684e39a97364a8bb62e738a 2.jpeg",
+      "filename" : "Banner@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

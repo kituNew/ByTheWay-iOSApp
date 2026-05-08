@@ -10,6 +10,8 @@ import SwiftUI
 public struct RegistrationCodeView: View {
     @EnvironmentObject private var coordinator: Coordinator
     @EnvironmentObject private var vm: RegistrationViewModel
+    
+    let appSessionStore: AppSessionStoreProtocol
 
     let phoneNumber: String
     @Binding var isAuthenticated: Bool
@@ -19,13 +21,11 @@ public struct RegistrationCodeView: View {
     @State private var code: String = ""
     @FocusState private var isKeyboardFocused: Bool
 
-    @State private var didSendCode = false
-    @State private var secondsRemaining: Int = 28   // старт как на макете
+    @State private var secondsRemaining: Int = 28
     private let cooldownTotal: Int = 28
 
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    // Цвета под макет
     private let brandGreen = Color(red: 0.23, green: 0.69, blue: 0.26)
     private let creamBG   = Color(red: 0.98, green: 0.97, blue: 0.93)
     private let subtitleGray = Color.black.opacity(0.55)
@@ -37,7 +37,6 @@ public struct RegistrationCodeView: View {
 
             VStack(spacing: 0) {
 
-                // Top bar with close
                 HStack {
                     Spacer()
                     Button {
@@ -66,11 +65,9 @@ public struct RegistrationCodeView: View {
                 }
                 .padding(.horizontal, 20)
 
-                // Code boxes
                 codeBoxes
                     .padding(.top, 32)
 
-                // Hint texts
                 VStack(spacing: 2) {
                     Text("Никому не сообщай этот код.")
                         .font(.system(size: 16, weight: .semibold))
@@ -86,11 +83,13 @@ public struct RegistrationCodeView: View {
 
                 Spacer()
 
-                // Resend button
                 Button {
                     guard secondsRemaining <= 0 else { return }
-                    // Повторная отправка
-                    vm.sendCode(phoneNumber: phoneNumber)
+//                    MARK: Выключить при бекэнде
+//                      + нужно договориться, чтобы эта функция также просто работал для повторной отправки кода
+//                    vm.sendUser(phone: phoneNumber) { _ in
+//                        secondsRemaining = cooldownTotal
+//                    }
                     secondsRemaining = cooldownTotal
                 } label: {
                     Text("Получить новый код")
@@ -107,15 +106,9 @@ public struct RegistrationCodeView: View {
                 .padding(.bottom, 24)
             }
 
-            // Hidden textfield for input (for oneTimeCode + number pad)
             hiddenCodeField
         }
         .onAppear {
-            if !didSendCode {
-                didSendCode = true
-                vm.sendCode(phoneNumber: phoneNumber)
-            }
-            // фокус на ввод сразу
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 isKeyboardFocused = true
             }
@@ -130,12 +123,17 @@ public struct RegistrationCodeView: View {
                 code = formatted
             }
             if code.count == 4 {
+                guard !isLoading else { return }
                 isLoading = true
-                vm.checkCode(phoneNumber: phoneNumber, code: code) {
-                    DispatchQueue.main.async {
-                        isAuthenticated = true
-                        coordinator.dismissSheet()
-                    }
+                // MARK: Поменять на просто checkCode, когда подключать бэк
+                vm.mockCheckCode(phoneNumber: phoneNumber, code: code, ifInvalideCode: {
+                    code = ""
+                    isLoading = false
+                    vm.sendUser(phone: phoneNumber, completion: { _ in })
+                }) {
+                    isAuthenticated = true
+                    appSessionStore.isAuthenticated = true
+                    coordinator.dismissSheet()
                 }
             }
         }
@@ -174,7 +172,6 @@ public struct RegistrationCodeView: View {
     }
 
     private var hiddenCodeField: some View {
-        // Невидимое поле, которое реально принимает ввод.
         TextField("", text: Binding(
             get: { code },
             set: { newValue in
@@ -192,7 +189,6 @@ public struct RegistrationCodeView: View {
     }
 }
 
-// MARK: - Code box view
 
 private struct CodeBox: View {
     let text: String

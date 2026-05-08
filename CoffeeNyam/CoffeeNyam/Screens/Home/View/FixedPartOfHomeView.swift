@@ -9,6 +9,7 @@ import SwiftUI
 
 struct FixedPartOfHomeView: View {
     @EnvironmentObject var coordinator: Coordinator
+    var isDisactiveMenu: Bool
     
     var body: some View {
         HStack {
@@ -16,14 +17,15 @@ struct FixedPartOfHomeView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(maxWidth: .infinity)
-                .frame(height: 32)
+                .frame(height: MenuViewModel.isPad ? 64 : 32)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .padding(.leading, 16)
                 .padding(.trailing, 8)
             
-            CircleButton(size: 50, image: "person.fill", pointer: 1.2) {
-                coordinator.presentedSheet = .profile
+            CircleButton(size: MenuViewModel.isPad ? 80 : 50, image: "person.fill", pointer: 1.2) {
+                coordinator.push(.profile)
             }
+            .disabled(isDisactiveMenu)
             .padding(.trailing, 16)
         }
     }

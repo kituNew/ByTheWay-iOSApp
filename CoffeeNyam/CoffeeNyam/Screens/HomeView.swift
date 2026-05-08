@@ -8,87 +8,106 @@
 import SwiftUI
 
 struct HomeView: View {
-    private let networkService: NetworkService
+    let localStorageManager: LocalStorageProtocol
+    let tokenViewModel: TokenViewModel
+    let networkService: NetworkServiceProtocol
+    let imageService: ImageServiceProtocol
+    let locationService: LocationService
+    let appSessionStore: AppSessionStoreProtocol
 
     @StateObject private var coordinator: Coordinator
     @StateObject private var registrationViewModel: RegistrationViewModel
     @StateObject private var menuViewModel: MenuViewModel
     @StateObject private var cartViewModel: CartViewModel
-    private var locationService: LocationService
+    @StateObject private var profileViewModel: ProfileViewModel
 
-    @State private var isAuthenticated: Bool
+    @State private var isAuthenticated = false
 
-    init(networkService: NetworkService = NetworkService()) {
+    init(
+        localStorageManager: LocalStorageProtocol,
+        tokenViewModel: TokenViewModel,
+        networkService: NetworkServiceProtocol,
+        imageService: ImageServiceProtocol,
+        locationService: LocationService,
+        appSessionStore: AppSessionStoreProtocol,
+        coordinator: Coordinator,
+        registrationViewModel: RegistrationViewModel,
+        menuViewModel: MenuViewModel,
+        cartViewModel: CartViewModel,
+        profileViewModel: ProfileViewModel
+    ) {
+        self.localStorageManager = localStorageManager
+        self.tokenViewModel = tokenViewModel
         self.networkService = networkService
-        _isAuthenticated = State(initialValue: true) // мяу
+        self.imageService = imageService
+        self.locationService = locationService
+        self.appSessionStore = appSessionStore
 
-        _coordinator = StateObject(wrappedValue: Coordinator())
-        _registrationViewModel = StateObject(
-            wrappedValue: RegistrationViewModel(networkService: networkService)
-        )
-        _menuViewModel = StateObject(wrappedValue: MenuViewModel())
-        _cartViewModel = StateObject(wrappedValue: CartViewModel())
-        
-        CustomAsyncImage.loadImage = networkService.downloadImage
-        TokenViewModel.shared.networkService = networkService
-        
-        locationService = LocationService()
+        _coordinator = StateObject(wrappedValue: coordinator)
+        _registrationViewModel = StateObject(wrappedValue: registrationViewModel)
+        _menuViewModel = StateObject(wrappedValue: menuViewModel)
+        _cartViewModel = StateObject(wrappedValue: cartViewModel)
+        _profileViewModel = StateObject(wrappedValue: profileViewModel)
     }
     
     var body: some View {
-        Group {
-            if !isAuthenticated {
-                RegistrationView(isAuthenticated: $isAuthenticated)
-                    .environmentObject(coordinator)
-                    .environmentObject(registrationViewModel)
-            } else {
-                NavigationStack(path: $coordinator.startPath) {
-                    FixedPartOfHomeView()
+        NavigationStack(path: $coordinator.path) {
+            Group {
+                if !isAuthenticated {
+                    RegistrationView(isAuthenticated: $isAuthenticated)
                         .environmentObject(coordinator)
-                    
-                    CoffeeshopPagerViewVertical(vm: menuViewModel, addToCart: { cartViewModel.add($0) },
-                                                itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
-                    .environmentObject(coordinator)
-                    .overlay(
-                        CartView()
-                            .environmentObject(cartViewModel)
+                        .environmentObject(registrationViewModel)
+                } else {
+                    VStack {
+                        FixedPartOfHomeView(isDisactiveMenu: menuViewModel.isDisableProfileButton)
                             .environmentObject(coordinator)
-                        ,
-                        alignment: .bottomTrailing
-                    )
+                        
+                        CoffeeshopPagerViewVertical(vm: menuViewModel, addToCart: { cartViewModel.add($0) },
+                                                    itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
+                        .environmentObject(coordinator)
+                        .overlay(
+                            CartView()
+                                .environmentObject(cartViewModel)
+                                .environmentObject(coordinator)
+                            ,
+                            alignment: .bottomTrailing
+                        )
+                    }
                 }
             }
+            .navigationDestination(for: AppRoute.self) { route in
+                nextView(for: route)
+            }
         }
-        .sheet(item: coordinator.regularSheetBinding) { sheet in
+        .sheet(item: $coordinator.presentedSheet) { sheet in
             sheetView(for: sheet)
         }
-        .fullScreenCover(item: coordinator.fullScreenBinding) { sheet in
-            sheetView(for: sheet)
-        }
-        .onAppear {
-            cartViewModel.setAddress = coordinator.setAddress
-            cartViewModel.getAddress = coordinator.getAddress
-            cartViewModel.addOrder = coordinator.addOrder
-            
-            coordinator.logout = {
-                isAuthenticated = false
-                TokenViewModel.shared.setToken(nil)
-                coordinator.presentedSheet = nil
-                coordinator.deliteUser()
+        .onAppear {            
+            profileViewModel.logout = {
+                DispatchQueue.main.async {
+                    isAuthenticated = false
+                    appSessionStore.isAuthenticated = false
+                    tokenViewModel.deliteToken()
+                    coordinator.presentedSheet = nil
+                    coordinator.popToRoot()
+                    cartViewModel.items = [:]
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.005) {
+                        menuViewModel.currentOrder = nil
+                    }
+                }
             }
             
             locationService.requestCurrentLocation { location in
-                guard let location else {
-//                    print("Локацию получить не удалось")
-                    return
-                }
-
-//                print(location.coordinate.latitude)
-//                print(location.coordinate.longitude)
-                
-                Address.calcuateNearest(to: location)
-//                print("Ближайшее кафе: \(Address.nearestAddress?.rawValue ?? "Не удалось найти")")
+//                cartViewModel.loadAddress(userLocation: location)
+                cartViewModel.loadMockAddress(userLocation: location, falture: profileViewModel.logout)
             }
+            
+            isAuthenticated = appSessionStore.isAuthenticated
+            
+//            MARK: Включить с бэком
+//            TokenViewModel.shared.refreshToken(falture: profileViewModel.logout)
+//            menuViewModel.loadMenu()
+            menuViewModel.load()
         }
     }
     
@@ -96,27 +115,41 @@ struct HomeView: View {
     func sheetView(for sheet: ModalSheet) -> some View {
         switch sheet {
         case .menuTileDetails(let item):
-//            MenuTileDetails(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, toppings: menuViewModel.categoryToToppings[item.category] ?? [:])
-            MenuTileDetailsNew(item: item, close: { coordinator.presentedSheet = nil }, addToCart: { cartViewModel.add($0)}, possibleToppings: menuViewModel.categoryToToppings[item.category] ?? [])
-//            Text(item.name)
+            MenuTileDetails(item: item,
+                               close: { coordinator.presentedSheet = nil },
+                               addToCart: { cartViewModel.add($0)},
+                               possibleToppings: menuViewModel.categoryToToppings[item.category.id]?.toppings ?? [],
+                               toUpdate: menuViewModel.getExtendentItem
+            )
         case .cartDetails:
-            CartDetails(close: { coordinator.presentedSheet = nil }, toPay: { coordinator.presentedSheet = .cartGetPay }, toppings: { menuViewModel.categoryToToppings[$0.category] ?? []}, setOrder: menuViewModel.setOrder)
+            CartDetails(close: { coordinator.presentedSheet = nil },
+                        toPay: { coordinator.presentedSheet = .cartGetPay },
+                        toppings: { menuViewModel.categoryToToppings[$0.category.id]?.toppings ?? []},
+                        setOrder: menuViewModel.setOrder,
+                        toUpdate: menuViewModel.getExtendentItem,
+                        user: $profileViewModel.user,
+                        loadUser: profileViewModel.loadMockUser // loadUser
+            )
                 .environmentObject(cartViewModel)
         case .cartGetPay:
             CartGetPayView(close: { coordinator.presentedSheet = nil })
                 .environmentObject(cartViewModel)
-        case .profile:
-            ProfileView(viewModel: menuViewModel)
-                .environmentObject(coordinator)
-        case .favorites:
-            EmptyView()
-//            FavoritesView(viewModel: menuViewModel, addToCart: { cartViewModel.add($0) },
-//                          itemCart: { item, q in cartViewModel.updateCart(item, q) }, countItems: cartViewModel.countItems)
-//                .environmentObject(coordinator)
         case .registrationCode(let phoneNumber):
-            RegistrationCodeView(phoneNumber: phoneNumber, isAuthenticated: $isAuthenticated)
+            RegistrationCodeView(appSessionStore: appSessionStore, phoneNumber: phoneNumber, isAuthenticated: $isAuthenticated)
                 .environmentObject(coordinator)
                 .environmentObject(registrationViewModel)
+        }
+    }
+    
+    @ViewBuilder
+    func nextView(for route: AppRoute) -> some View {
+        switch route {
+        case .profile:
+            ProfileView(viewModel: profileViewModel)
+                .environmentObject(coordinator)
+        case .historyOfOrders:
+            HistoryOfOrdersView(viewModel: profileViewModel)
+                .environmentObject(coordinator)
         }
     }
 }

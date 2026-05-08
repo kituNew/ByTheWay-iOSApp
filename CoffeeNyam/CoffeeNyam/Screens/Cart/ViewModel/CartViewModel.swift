@@ -7,19 +7,25 @@
 
 import Foundation
 import Combine
+import CoreLocation
 
 class CartViewModel: ObservableObject {
     @Published var items = OrderedMap<MenuItem, Int>()
     @Published var cutlery: Int = 1
-    @Published var address: Address = Address.nearestAddress ?? .firstAddress
+    @Published var address: Address? = nil
     @Published var deliveryAddress: String = ""
     @Published var comment: String = ""
     @Published var timeToGetOrder: Date? = nil
     
-    lazy var getAddress: () -> String = { "" }
-    lazy var setAddress: (String) -> Void = { _ in }
-    lazy var addOrder: (Order) -> Void = { _ in }
+    var nearestAddress: Address? = nil
     
+    let networkService: NetworkServiceProtocol
+    @Published var addresses: [Address] = []
+    
+    init(networkService: NetworkServiceProtocol) {
+        self.networkService = networkService
+    }
+        
     var timeToCook: Int {
         items.reduce(0) { partial, pair in
             let (item, count) = pair
@@ -29,15 +35,14 @@ class CartViewModel: ObservableObject {
     
     func makeOrder(mode: DeliveryMode) -> Order {
         let newDate = Calendar.current.date(byAdding: .minute, value: timeToCook, to: Date()) ?? Date()
-        let order = Order(cart: items, cutlery: cutlery, address: mode == .delivery ? Address.nearestAddress ?? address : address, deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
-        addOrder(order)
+        let order = Order(cart: items, cutlery: cutlery, address: (mode == .delivery ? nearestAddress ?? address : address) ?? addresses[0], deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
         return order
     }
     
     func resetInformation() {
         items.removeAll()
         cutlery = 1
-        address = Address.nearestAddress ?? .firstAddress
+        address = nearestAddress ?? addresses[0]
         deliveryAddress = ""
         comment = ""
         timeToGetOrder = Date()
@@ -68,9 +73,9 @@ class CartViewModel: ObservableObject {
     
     var pricePerItem: (MenuItem, Int) -> Double = { item, key in
         var x = item.price
-        if let size = item.size {
-            x += size.extraPrice
-        }
+//        if let size = item.size {
+//            x += size.extraPrice
+//        }
         for topping in item.toppings {
             x += topping.price
         }
@@ -81,6 +86,54 @@ class CartViewModel: ObservableObject {
         { [unowned self] item in
             let sitems = self.items.filter { $0.key.name == item.name }
             return sitems.reduce(0) { $0 + $1.value }
+        }
+    }
+    
+    func loadAddress(userLocation: CLLocation?, falture: @escaping () -> Void) {
+        Task {
+            do {
+                let addressesDto: [AddressDTO] = try await networkService.request(
+                    endpoint: AddressEndpoint(),
+                    requestDTO: AddressRequest()
+                )
+                
+                let addresses_: [Address] = addressesDto.map { Address.init(dto: $0) }
+                
+                await MainActor.run {
+                    addresses = addresses_
+                    
+                    if let userLocation = userLocation {
+                        address = addresses.min { lhs, rhs in
+                            userLocation.distance(from: lhs.coordinates) < userLocation.distance(from: rhs.coordinates)
+                        }
+                    } else {
+                        address = nil
+                    }
+                }
+            } catch {
+                falture()
+                print(error)
+            }
+        }
+    }
+    
+    func loadMockAddress(userLocation: CLLocation?, falture: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self else { return }
+            self.addresses = [
+                Address(id: "1", address: "Mock Address1", coordinates: CLLocation(latitude: 43.245000, longitude: 76.870000)),
+                Address(id: "2", address: "Mock Address2", coordinates: CLLocation(latitude: 56.752222, longitude: 37.615556))
+            ]
+            
+            if let userLocation = userLocation {
+                self.address = addresses.min { lhs, rhs in
+                    userLocation.distance(from: lhs.coordinates) < userLocation.distance(from: rhs.coordinates)
+                }
+                self.nearestAddress = address
+            } else {
+                falture()
+                self.address = nil
+            }
         }
     }
 }

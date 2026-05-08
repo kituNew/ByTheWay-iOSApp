@@ -14,6 +14,9 @@ struct CartDetails: View {
     let toPay: () -> Void
     let toppings: (MenuItem) -> [Topping]
     let setOrder: (Order) -> Void
+    let toUpdate: (MenuItem, @escaping (Result<MenuItem, Error>) -> Void) -> Void
+    @Binding var user: User?
+    let loadUser: () -> Void
     
     @State var toClose: () -> Void = {}
     
@@ -24,10 +27,10 @@ struct CartDetails: View {
     
     var body: some View {
         if let currentItem_ = currentItem {
-            MenuTileDetailsNew(item: currentItem_, close: { withAnimation {
+            MenuTileDetails(item: currentItem_, close: { withAnimation {
                 currentItem = nil
                 changeItem = nil
-            } }, addToCart: changeItem ?? { _ in }, possibleToppings: toppings(currentItem_), isSub: true)
+            } }, addToCart: changeItem ?? { _ in }, possibleToppings: toppings(currentItem_), toUpdate: toUpdate, isSub: true)
         } else {
             cart
         }
@@ -86,16 +89,25 @@ struct CartDetails: View {
             ) {
                 let order = vm.makeOrder(mode: mode)
                 setOrder(order)
-                vm.setAddress(vm.deliveryAddress)
+                user?.orders.append(order)
+                user?.myAddress = vm.deliveryAddress
                 vm.resetInformation()
                 close()
             }
             .padding(.horizontal, 12)
-            .disabled(mode == .delivery && vm.deliveryAddress == "")
+            .disabled(mode == .delivery && vm.deliveryAddress == "" || user == nil || vm.addresses.isEmpty)
         }
         .onAppear {
-            vm.address = Address.nearestAddress ?? .firstAddress
-            vm.deliveryAddress = vm.getAddress()
+            if user == nil {
+                loadUser()
+            } else {
+                vm.deliveryAddress = user?.myAddress ?? ""
+            }
+        }
+        .onChange(of: user) {
+            if vm.deliveryAddress.isEmpty {
+                vm.deliveryAddress = user?.myAddress ?? ""
+            }
         }
     }
     
@@ -107,10 +119,9 @@ struct CartDetails: View {
             
             AddressDisclosurePicker(
                 mode: mode,
+                addresses: vm.addresses,
                 selection: $vm.address,
-                deliveryText: $vm.deliveryAddress,
-                firstTitle: "Адрес кафе",
-                secondTitle: "Адрес кафе 2"
+                deliveryText: $vm.deliveryAddress
             )
             
             PickupTimeBlock(
@@ -128,6 +139,7 @@ struct CartDetails: View {
             
             AddressDisclosurePicker(
                 mode: mode,
+                addresses: vm.addresses,
                 selection: $vm.address,
                 deliveryText: $vm.deliveryAddress
             )

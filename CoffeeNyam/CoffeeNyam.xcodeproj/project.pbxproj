@@ -11,11 +11,41 @@
 		312FB8A12E7C69C0001A4BE2 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = 312FB8A02E7C69C0001A4BE2 /* KeychainAccess */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		3110919F2F97BB000039E0AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 312FB78A2E7C4988001A4BE2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 312FB7912E7C4988001A4BE2;
+			remoteInfo = CoffeeNyam;
+		};
+		311091AE2F97BB370039E0AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 312FB78A2E7C4988001A4BE2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 312FB7912E7C4988001A4BE2;
+			remoteInfo = CoffeeNyam;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		3110919B2F97BB000039E0AF /* CoffeeNyamTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoffeeNyamTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		311091A82F97BB370039E0AF /* CoffeeNyamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoffeeNyamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		311091B32F97BDAB0039E0AF /* CoffeeNyam.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = CoffeeNyam.xctestplan; sourceTree = "<group>"; };
 		312FB7922E7C4988001A4BE2 /* CoffeeNyam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoffeeNyam.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		3110919C2F97BB000039E0AF /* CoffeeNyamTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CoffeeNyamTests;
+			sourceTree = "<group>";
+		};
+		311091A92F97BB370039E0AF /* CoffeeNyamUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CoffeeNyamUITests;
+			sourceTree = "<group>";
+		};
 		312FB7942E7C4988001A4BE2 /* CoffeeNyam */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CoffeeNyam;
@@ -24,6 +54,20 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		311091982F97BB000039E0AF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		311091A52F97BB370039E0AF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		312FB78F2E7C4988001A4BE2 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -39,7 +83,10 @@
 		312FB7892E7C4988001A4BE2 = {
 			isa = PBXGroup;
 			children = (
+				311091B32F97BDAB0039E0AF /* CoffeeNyam.xctestplan */,
 				312FB7942E7C4988001A4BE2 /* CoffeeNyam */,
+				3110919C2F97BB000039E0AF /* CoffeeNyamTests */,
+				311091A92F97BB370039E0AF /* CoffeeNyamUITests */,
 				312FB7932E7C4988001A4BE2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -48,6 +95,8 @@
 			isa = PBXGroup;
 			children = (
 				312FB7922E7C4988001A4BE2 /* CoffeeNyam.app */,
+				3110919B2F97BB000039E0AF /* CoffeeNyamTests.xctest */,
+				311091A82F97BB370039E0AF /* CoffeeNyamUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,6 +104,52 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3110919A2F97BB000039E0AF /* CoffeeNyamTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 311091A12F97BB000039E0AF /* Build configuration list for PBXNativeTarget "CoffeeNyamTests" */;
+			buildPhases = (
+				311091972F97BB000039E0AF /* Sources */,
+				311091982F97BB000039E0AF /* Frameworks */,
+				311091992F97BB000039E0AF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				311091A02F97BB000039E0AF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3110919C2F97BB000039E0AF /* CoffeeNyamTests */,
+			);
+			name = CoffeeNyamTests;
+			packageProductDependencies = (
+			);
+			productName = CoffeeNyamTests;
+			productReference = 3110919B2F97BB000039E0AF /* CoffeeNyamTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		311091A72F97BB370039E0AF /* CoffeeNyamUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 311091B02F97BB370039E0AF /* Build configuration list for PBXNativeTarget "CoffeeNyamUITests" */;
+			buildPhases = (
+				311091A42F97BB370039E0AF /* Sources */,
+				311091A52F97BB370039E0AF /* Frameworks */,
+				311091A62F97BB370039E0AF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				311091AF2F97BB370039E0AF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				311091A92F97BB370039E0AF /* CoffeeNyamUITests */,
+			);
+			name = CoffeeNyamUITests;
+			packageProductDependencies = (
+			);
+			productName = CoffeeNyamUITests;
+			productReference = 311091A82F97BB370039E0AF /* CoffeeNyamUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		312FB7912E7C4988001A4BE2 /* CoffeeNyam */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 312FB79D2E7C498A001A4BE2 /* Build configuration list for PBXNativeTarget "CoffeeNyam" */;
@@ -89,6 +184,14 @@
 				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 1640;
 				TargetAttributes = {
+					3110919A2F97BB000039E0AF = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 312FB7912E7C4988001A4BE2;
+					};
+					311091A72F97BB370039E0AF = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 312FB7912E7C4988001A4BE2;
+					};
 					312FB7912E7C4988001A4BE2 = {
 						CreatedOnToolsVersion = 16.4;
 					};
@@ -113,11 +216,27 @@
 			projectRoot = "";
 			targets = (
 				312FB7912E7C4988001A4BE2 /* CoffeeNyam */,
+				3110919A2F97BB000039E0AF /* CoffeeNyamTests */,
+				311091A72F97BB370039E0AF /* CoffeeNyamUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		311091992F97BB000039E0AF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		311091A62F97BB370039E0AF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		312FB7902E7C4988001A4BE2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -128,6 +247,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		311091972F97BB000039E0AF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		311091A42F97BB370039E0AF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		312FB78E2E7C4988001A4BE2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -137,7 +270,90 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		311091A02F97BB000039E0AF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 312FB7912E7C4988001A4BE2 /* CoffeeNyam */;
+			targetProxy = 3110919F2F97BB000039E0AF /* PBXContainerItemProxy */;
+		};
+		311091AF2F97BB370039E0AF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 312FB7912E7C4988001A4BE2 /* CoffeeNyam */;
+			targetProxy = 311091AE2F97BB370039E0AF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		311091A22F97BB000039E0AF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B2YMYHDTYQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ios.CoffeeNyamTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CoffeeNyam.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CoffeeNyam";
+			};
+			name = Debug;
+		};
+		311091A32F97BB000039E0AF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B2YMYHDTYQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ios.CoffeeNyamTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CoffeeNyam.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CoffeeNyam";
+			};
+			name = Release;
+		};
+		311091B12F97BB370039E0AF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B2YMYHDTYQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ios.CoffeeNyamUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CoffeeNyam;
+			};
+			name = Debug;
+		};
+		311091B22F97BB370039E0AF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B2YMYHDTYQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ios.CoffeeNyamUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CoffeeNyam;
+			};
+			name = Release;
+		};
 		312FB79B2E7C498A001A4BE2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -326,6 +542,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		311091A12F97BB000039E0AF /* Build configuration list for PBXNativeTarget "CoffeeNyamTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				311091A22F97BB000039E0AF /* Debug */,
+				311091A32F97BB000039E0AF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		311091B02F97BB370039E0AF /* Build configuration list for PBXNativeTarget "CoffeeNyamUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				311091B12F97BB370039E0AF /* Debug */,
+				311091B22F97BB370039E0AF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		312FB78D2E7C4988001A4BE2 /* Build configuration list for PBXProject "CoffeeNyam" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

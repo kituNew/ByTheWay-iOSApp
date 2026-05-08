@@ -9,10 +9,25 @@ import SwiftUI
 
 @main
 struct CoffeeNyamApp: App {
+    private let container = AppContainer()
+
     var body: some Scene {
         WindowGroup {
-            HomeView()
-                .preferredColorScheme(.light)
+            HomeView(
+                localStorageManager: container.localStorageManager,
+                tokenViewModel: container.tokenViewModel,
+                networkService: container.networkService,
+                imageService: container.imageService,
+                locationService: container.locationService,
+                appSessionStore: container.appSessionStore,
+                coordinator: container.coordinator,
+                registrationViewModel: container.registrationViewModel,
+                menuViewModel: container.menuViewModel,
+                cartViewModel: container.cartViewModel,
+                profileViewModel: container.profileViewModel
+                
+            )
+            .environment(\.imageLoader, container.imageService.downloadImage)
         }
     }
 }

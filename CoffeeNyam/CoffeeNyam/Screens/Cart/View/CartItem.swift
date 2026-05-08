@@ -21,9 +21,9 @@ struct CartItem: View {
     }
 
     private var titleText: String {
-        if let size = key.size {
-            return "\(key.name) \(size.name)"
-        }
+//        if let size = key.size {
+//            return "\(key.name) \(size.name)"
+//        }
         return key.name
     }
 

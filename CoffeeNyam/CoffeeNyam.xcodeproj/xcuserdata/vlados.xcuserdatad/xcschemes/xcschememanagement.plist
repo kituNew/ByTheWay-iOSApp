@@ -9,6 +9,29 @@
 			<key>orderHint</key>
 			<integer>0</integer>
 		</dict>
+		<key>JWTDecode (Playground).xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>1</integer>
+		</dict>
+	</dict>
+	<key>SuppressBuildableAutocreation</key>
+	<dict>
+		<key>3110919A2F97BB000039E0AF</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>311091A72F97BB370039E0AF</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>312FB7912E7C4988001A4BE2</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
 	</dict>
 </dict>
 </plist>

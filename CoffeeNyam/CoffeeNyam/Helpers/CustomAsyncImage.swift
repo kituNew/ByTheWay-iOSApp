@@ -11,16 +11,24 @@ struct CustomAsyncImage: View {
     var urlString: String
     var placeholder: String?
     var errorHolder: String = "cup.and.saucer.fill"
-    static var loadImage: (URL) async throws -> UIImage? = { _ in nil }
+    var resize = true
+    
+    @Environment(\.imageLoader) private var loadImage
     
     @State private var imageMain: UIImage? = nil
+    @State private var didFail = false
     
     var body: some View {
         Group {
             if let placeholder = placeholder {
-                Image(placeholder)
-                    .resizable()
-                    .scaledToFit()
+                if resize {
+                    Image(placeholder)
+                        .resizable()
+                        .scaledToFit()
+                } else {
+                    Image(placeholder)
+                        .resizable()
+                }
             } else {
                 image
             }
@@ -32,10 +40,18 @@ struct CustomAsyncImage: View {
             if let url = URL(string: urlString), !urlString.isEmpty {
                 Group {
                     if let imageMain = imageMain {
-                        Image(uiImage: imageMain)
-                            .resizable()
-                            .scaledToFit()
-                            .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
+                        if resize {
+                            Image(uiImage: imageMain)
+                                .resizable()
+                                .scaledToFit()
+                                .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
+                        } else if didFail {
+                            errorHolderView
+                        }  else {
+                            Image(uiImage: imageMain)
+                                .resizable()
+                                .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
+                        }
                     } else {
                         progressView
                     }
@@ -69,9 +85,10 @@ struct CustomAsyncImage: View {
 
     private func imageMaker(_ url: URL) {
         Task {
-            let img = try? await CustomAsyncImage.loadImage(url)
+            let img = try? await loadImage(url)
             await MainActor.run {
                 self.imageMain = img
+                self.didFail = (img == nil)
             }
         }
     }

@@ -16,7 +16,6 @@ protocol Endpoint {
     var queryParameters: [String: String]? { get }
     var loginString: String? { get }
     var isTokenRequired: Bool { get }
-    var token: String? { get }
 }
 
 protocol RequestDTO: Encodable {}
