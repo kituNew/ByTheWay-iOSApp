@@ -29,7 +29,7 @@ struct APIRoutes {
     // YES
     // MARK: Menu
     let getBrandsMenu: String = "/brands/<brandId>/menu"
-    let getMenuItem: String = "/brands/<brandId>/item/<itemId>"
+    let getMenuItem: String = "/brands/<brandId>/items/<itemId>"
     
     // YES
     // MARK: Restaurants

@@ -13,7 +13,7 @@ struct FixedPartOfHomeView: View {
     
     var body: some View {
         HStack {
-            Image("Logo")
+            Image("CoffeeLogo")
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(maxWidth: .infinity)

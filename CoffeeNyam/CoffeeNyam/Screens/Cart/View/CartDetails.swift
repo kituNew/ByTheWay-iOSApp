@@ -22,8 +22,10 @@ struct CartDetails: View {
     
     @State var changeItem: ((MenuItem) -> Void)? = nil
     @State var currentItem: MenuItem? = nil
+        
+    @State private var isLoading: Bool = false
     
-    @State private var mode: DeliveryMode = .pickup
+    @Environment(\.openURL) private var openURL
     
     var body: some View {
         if let currentItem_ = currentItem {
@@ -33,13 +35,20 @@ struct CartDetails: View {
             } }, addToCart: changeItem ?? { _ in }, possibleToppings: toppings(currentItem_), toUpdate: toUpdate, isSub: true)
         } else {
             cart
+                .disabled(isLoading)
+                .overlay {
+                    if isLoading {
+                        ProgressView()
+                            .scaleEffect(2.5)
+                    }
+                }
         }
     }
     
     private var cart: some View {
         VStack {
             VStack {
-                DeliveryPickupSwitcher(mode: $mode)
+                DeliveryPickupSwitcher(mode: $vm.mode)
                     .padding(12)
                 
                 Spacer()
@@ -60,7 +69,7 @@ struct CartDetails: View {
                     cutlery
                     
                     VStack {
-                        switch(mode) {
+                        switch(vm.mode) {
                         case .pickup:
                             pickUp
                         case .delivery:
@@ -87,15 +96,29 @@ struct CartDetails: View {
                 preparationTimeText: "\(vm.timeToCook) мин",
                 priceText: "\(vm.summCount)₽"
             ) {
-                let order = vm.makeOrder(mode: mode)
-                setOrder(order)
-                user?.orders.append(order)
-                user?.myAddress = vm.deliveryAddress
-                vm.resetInformation()
-                close()
+                isLoading = true
+                vm.pay(
+                    openURL: { url in
+                        openURL(url)
+                    },
+                    complitionPay: {
+                        switch $0 {
+                        case .success(let id):
+                            isLoading = false
+                            let order = vm.makeOrder(id: id)
+                            setOrder(order)
+                            user?.orders.append(order)
+                            user?.myAddress = vm.deliveryAddress
+                            vm.resetInformation()
+                            close()
+                        case .failure:
+                            isLoading = false
+                            close()
+                        }
+                    })
             }
             .padding(.horizontal, 12)
-            .disabled(mode == .delivery && vm.deliveryAddress == "" || user == nil || vm.addresses.isEmpty)
+            .disabled(vm.mode == .delivery && vm.deliveryAddress == "" || user == nil || vm.addresses.isEmpty || isLoading)
         }
         .onAppear {
             if user == nil {
@@ -118,7 +141,7 @@ struct CartDetails: View {
                 .foregroundColor(.brandGreen)
             
             AddressDisclosurePicker(
-                mode: mode,
+                mode: vm.mode,
                 addresses: vm.addresses,
                 selection: $vm.address,
                 deliveryText: $vm.deliveryAddress
@@ -138,7 +161,7 @@ struct CartDetails: View {
                 .foregroundColor(.brandGreen)
             
             AddressDisclosurePicker(
-                mode: mode,
+                mode: vm.mode,
                 addresses: vm.addresses,
                 selection: $vm.address,
                 deliveryText: $vm.deliveryAddress

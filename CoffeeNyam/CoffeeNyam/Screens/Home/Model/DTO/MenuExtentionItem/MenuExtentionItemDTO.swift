@@ -11,11 +11,12 @@ struct MenuExtentionItemDTO: Codable {
     let id: String
     let name: String
     let price: Double
-    let category: String
-    let imageURL: String
-    let imagePlaseholder: String
-    var available: Bool
-    var cookingTime: Int
+    let category_id: String
+    let category_name: String
+    let image: String
+    let imagePlaseholder: String?
+    var availability: Bool
+    var cooktime: Int
     var description: String?
     var weight: Int?
 }

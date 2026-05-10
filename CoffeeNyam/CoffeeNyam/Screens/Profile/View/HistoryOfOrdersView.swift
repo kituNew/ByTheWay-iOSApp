@@ -62,7 +62,7 @@ struct HistoryOfOrdersView: View {
                             previewItems: Array(order.cart.keys.prefix(3)),
                             isExpanded: true
                         ) { item in
-                            CustomAsyncImage(urlString: item.imageURL, placeholder: item.imagePlaseholder)
+                            CustomAsyncImage(urlString: item.imageURL/*, placeholder: item.imagePlaseholder*/)
                         }
                     }
                 }

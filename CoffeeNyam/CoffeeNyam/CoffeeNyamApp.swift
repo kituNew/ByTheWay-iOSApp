@@ -28,6 +28,7 @@ struct CoffeeNyamApp: App {
                 
             )
             .environment(\.imageLoader, container.imageService.downloadImage)
+            .preferredColorScheme(.light)
         }
     }
 }

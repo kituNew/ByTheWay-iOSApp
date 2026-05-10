@@ -78,7 +78,7 @@ struct HomeView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 nextView(for: route)
             }
-        }
+         }
         .sheet(item: $coordinator.presentedSheet) { sheet in
             sheetView(for: sheet)
         }
@@ -104,10 +104,13 @@ struct HomeView: View {
             
             isAuthenticated = appSessionStore.isAuthenticated
             
+            
+            tokenViewModel.setToken("any.eyJ1c2VyX2lkIjoiNTUwZTg0MDAtZTI5Yi00MWQ0LWE3MTYtNDQ2NjU1NDQwMDAwIn0.any")
+            
 //            MARK: Включить с бэком
 //            TokenViewModel.shared.refreshToken(falture: profileViewModel.logout)
-//            menuViewModel.loadMenu()
-            menuViewModel.load()
+            menuViewModel.loadMenu()
+//            menuViewModel.load()
         }
     }
     
@@ -119,14 +122,14 @@ struct HomeView: View {
                                close: { coordinator.presentedSheet = nil },
                                addToCart: { cartViewModel.add($0)},
                                possibleToppings: menuViewModel.categoryToToppings[item.category.id]?.toppings ?? [],
-                               toUpdate: menuViewModel.getExtendentItem
+                               toUpdate: menuViewModel.getRealExtendentItem
             )
         case .cartDetails:
             CartDetails(close: { coordinator.presentedSheet = nil },
                         toPay: { coordinator.presentedSheet = .cartGetPay },
                         toppings: { menuViewModel.categoryToToppings[$0.category.id]?.toppings ?? []},
                         setOrder: menuViewModel.setOrder,
-                        toUpdate: menuViewModel.getExtendentItem,
+                        toUpdate: menuViewModel.getRealExtendentItem,
                         user: $profileViewModel.user,
                         loadUser: profileViewModel.loadMockUser // loadUser
             )

@@ -135,8 +135,8 @@ public struct MenuTileDetails: View {
                     case .success(let newItem):
                         description = newItem.description ?? ""
                         weight = newItem.weight ?? 0
-                    case .failure:
-                        break
+                    case .failure(let error):
+                        print(error)
                     }
                 }
             } else {
@@ -197,11 +197,11 @@ public struct MenuTileDetails: View {
 
         var body: some View {
             ZStack(alignment: .top) {
-                Image("Ornament")
+                Image("CoffeeOrnament")
                     .resizable()
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                CustomAsyncImage(urlString: imageURL, placeholder: plaseholderImage)
+                CustomAsyncImage(urlString: imageURL/*, placeholder: plaseholderImage*/)
                     .padding(10)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 18)
@@ -459,17 +459,8 @@ public struct MenuTileDetails: View {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(Color.white.opacity(0.6))
 
-                    if let imageURL, let url = URL(string: imageURL) {
-                        AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
-                            switch phase {
-                            case .success(let image):
-                                image.resizable().scaledToFit().padding(6)
-                            case .empty:
-                                ProgressView().scaleEffect(0.9)
-                            default:
-                                fallbackIcon
-                            }
-                        }
+                    if let imageURL {
+                        CustomAsyncImage(urlString: imageURL, errorHolder: "leaf")
                     } else if let plaseholderImage = plaseholderImage {
                         Image(plaseholderImage)
                             .resizable()

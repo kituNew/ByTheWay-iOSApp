@@ -8,6 +8,7 @@
 import Foundation
 import Combine
 import CoreLocation
+import SwiftUICore
 
 class CartViewModel: ObservableObject {
     @Published var items = OrderedMap<MenuItem, Int>()
@@ -16,12 +17,13 @@ class CartViewModel: ObservableObject {
     @Published var deliveryAddress: String = ""
     @Published var comment: String = ""
     @Published var timeToGetOrder: Date? = nil
+    @Published var mode: DeliveryMode = .pickup
     
     var nearestAddress: Address? = nil
     
     let networkService: NetworkServiceProtocol
     @Published var addresses: [Address] = []
-    
+        
     init(networkService: NetworkServiceProtocol) {
         self.networkService = networkService
     }
@@ -33,9 +35,9 @@ class CartViewModel: ObservableObject {
         }
     }
     
-    func makeOrder(mode: DeliveryMode) -> Order {
+    func makeOrder(id: UUID = UUID()) -> Order {
         let newDate = Calendar.current.date(byAdding: .minute, value: timeToCook, to: Date()) ?? Date()
-        let order = Order(cart: items, cutlery: cutlery, address: (mode == .delivery ? nearestAddress ?? address : address) ?? addresses[0], deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
+        let order = Order(id: id, cart: items, cutlery: cutlery, address: (mode == .delivery ? nearestAddress ?? address : address) ?? addresses[0], deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
         return order
     }
     
@@ -121,8 +123,8 @@ class CartViewModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self else { return }
             self.addresses = [
-                Address(id: "1", address: "Mock Address1", coordinates: CLLocation(latitude: 43.245000, longitude: 76.870000)),
-                Address(id: "2", address: "Mock Address2", coordinates: CLLocation(latitude: 56.752222, longitude: 37.615556))
+                Address(id: "1", address: "Красный проспект 33", coordinates: CLLocation(latitude: 43.245000, longitude: 76.870000)),
+                Address(id: "2", address: "улица Державина 1", coordinates: CLLocation(latitude: 56.752222, longitude: 37.615556))
             ]
             
             if let userLocation = userLocation {
@@ -133,6 +135,49 @@ class CartViewModel: ObservableObject {
             } else {
                 falture()
                 self.address = nil
+            }
+        }
+    }
+    
+    func pay(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<UUID, Error>) -> Void) {
+        sendMockOrder { //sendOrder { [weak self] in
+            switch $0 {
+            case .success(let (url, id)):
+//                openURL(url)
+//                 добавить потом веб сокет
+                complitionPay(.success(id))
+            case .failure(let error):
+                complitionPay(.failure(error))
+            }
+        }
+    }
+    
+    func sendOrder(complitionSend: @escaping (Result<(URL, UUID), Error>) -> Void) {
+        Task {
+            do {
+                let sendResponse: OrderDTO = try await networkService.request(
+                    endpoint: OrderEndpoint(),
+                    requestDTO: OrderRequest(order: makeOrder())
+                )
+                
+                if let url = URL(string: sendResponse.url), let id = UUID(uuidString: sendResponse.id) {
+                    complitionSend(.success((url, id)))
+                } else {
+                    complitionSend(.failure(CancellationError()))
+                }
+            } catch {
+                complitionSend(.failure(error))
+            }
+        }
+    }
+    
+    
+    func sendMockOrder(complitionSend: @escaping (Result<(URL, UUID), Error>) -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            if let url = URL(string: "https://coffeenyam.ru/") {
+                complitionSend(.success((url, UUID())))
+            } else {
+                complitionSend(.failure(CancellationError()))
             }
         }
     }

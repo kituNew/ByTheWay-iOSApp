@@ -44,13 +44,13 @@ struct CustomAsyncImage: View {
                             Image(uiImage: imageMain)
                                 .resizable()
                                 .scaledToFit()
-                                .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
+//                                .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
                         } else if didFail {
                             errorHolderView
                         }  else {
                             Image(uiImage: imageMain)
                                 .resizable()
-                                .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
+//                                .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
                         }
                     } else {
                         progressView

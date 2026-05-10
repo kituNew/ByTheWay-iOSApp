@@ -20,7 +20,7 @@ struct MenuExtentionItemEndpoint: Endpoint {
 
     var loginString: String? // = "Admin:hashedpassword"
     
-    var isTokenRequired: Bool = true
+    var isTokenRequired: Bool = false
         
     init(itemId: String) {
         path = APIRoutes().getMenuItem

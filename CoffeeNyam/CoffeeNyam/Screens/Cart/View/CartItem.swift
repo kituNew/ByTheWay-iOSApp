@@ -35,7 +35,7 @@ struct CartItem: View {
         HStack(alignment: .top, spacing: 12) {
 
             // ЛЕВАЯ КАРТИНКА
-            CustomAsyncImage(urlString: key.imageURL, placeholder: key.imagePlaseholder)
+            CustomAsyncImage(urlString: key.imageURL/*, placeholder: key.imagePlaseholder*/)
                 .frame(width: 70, height: 70)
 
             // ЦЕНТР: ТЕКСТЫ

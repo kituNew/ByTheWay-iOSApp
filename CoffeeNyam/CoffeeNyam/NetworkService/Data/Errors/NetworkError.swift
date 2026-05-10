@@ -18,5 +18,6 @@ enum NetworkError: Error {
     case invalidServerResponseCode(Int)
     case invalidMultipartResponse
     case parsingMultipartError
+    case unauthorized
 }
 

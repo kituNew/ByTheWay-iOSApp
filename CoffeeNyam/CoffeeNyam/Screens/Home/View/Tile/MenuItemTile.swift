@@ -25,7 +25,7 @@ struct MenuItemTile: View {
             TimeBadge(text: String(item.cookingTime) + " мин")
             
             ZStack(alignment: .bottomTrailing) {
-                CustomAsyncImage(urlString: item.imageURL, placeholder: item.imagePlaseholder)
+                CustomAsyncImage(urlString: item.imageURL/*, placeholder: item.imagePlaseholder*/)
                     .padding(10)
                     .clipShape(RoundedRectangle(cornerRadius: imageRadius))
                     .contentShape(RoundedRectangle(cornerRadius: imageRadius))
@@ -77,7 +77,7 @@ struct MenuItemTile: View {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: cardRadius)
-                .fill(Color(.systemBackground))
+                .fill(Color(.white))
                 .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
         )
         .onTapGesture { if item.available { onAdd(item) } }

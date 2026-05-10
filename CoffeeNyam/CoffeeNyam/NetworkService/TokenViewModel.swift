@@ -31,7 +31,7 @@ class TokenViewModel: TokenViewModelProtocol {
     }
     
     func refreshToken(falture: (() -> Void)? = nil) {
-        guard let networkService = networkService, let token = getToken() else { return }
+        guard let networkService = networkService, let token = getToken() else { falture?(); return }
         
         Task {
             do {

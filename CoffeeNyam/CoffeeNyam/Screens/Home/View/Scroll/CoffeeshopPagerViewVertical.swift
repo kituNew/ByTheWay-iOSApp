@@ -83,7 +83,7 @@ struct CoffeeshopPagerViewVertical: View {
     
     
     private let orderViewHeight: CGFloat = 170
-    private let bannerHeight: CGFloat = { MenuViewModel.isPad ? 300 : 170 }()
+    private let bannerHeight: CGFloat = { MenuViewModel.isPad ? 300 : 190 }()
     
     var currentMeasured: CGFloat { vm.currentOrder == nil ? bannerHeight + 19 : bannerHeight + 29 + orderViewHeight }
 
@@ -109,7 +109,7 @@ struct CoffeeshopPagerViewVertical: View {
             } else if let _ = vm.errorItems {
                 CoffeeshopLoadingPagerViewVertical(
                     isError: true,
-                    retry: vm.load,
+                    retry: vm.loadMenu,
                     bannerHeight: bannerHeight,
                     tilesHeight: tabBarHeight
                 )

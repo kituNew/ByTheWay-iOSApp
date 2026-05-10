@@ -68,7 +68,7 @@ struct RegistrationView: View {
                         .foregroundColor(.black.opacity(0.45))
                     
                     Button {
-                        if let url = URL(string: "http://coffeenyam.ru/") {
+                        if let url = URL(string: "https://coffeenyam.ru/") {
                             openURL(url)
                         }
                     } label: {

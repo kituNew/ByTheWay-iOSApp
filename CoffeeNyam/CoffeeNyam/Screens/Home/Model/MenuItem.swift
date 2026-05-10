@@ -56,10 +56,10 @@ struct MenuItem: Identifiable, Hashable {
         self.name = dto.name
         self.price = dto.price
         self.category = category
-        self.imageURL = dto.imageURL
-        self.available = dto.available
-        self.cookingTime = dto.cookingTime
-        self.imagePlaseholder = dto.imagePlaseholder
+        self.imageURL = dto.image
+        self.available = dto.availability
+        self.cookingTime = dto.cooktime
+        self.imagePlaseholder = dto.imagePlaseholder ?? ""
         self.description = dto.description
         self.weight = dto.weight
     }

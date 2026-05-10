@@ -55,7 +55,8 @@ struct CollapsiblePromoImageCarousel: View {
                         ZStack {
                             whiteBG
 
-                            CustomAsyncImage(urlString: slide.imageUrl, placeholder: slide.imageMock, resize: false)
+                            CustomAsyncImage(urlString: slide.imageUrl, resize: true)
+                                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                                 .frame(maxWidth: .infinity, maxHeight: bannerHeight)
                         }
                         .frame(height: bannerHeight)

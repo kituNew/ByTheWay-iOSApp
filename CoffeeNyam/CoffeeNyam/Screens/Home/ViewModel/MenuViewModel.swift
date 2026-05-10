@@ -116,7 +116,7 @@ class MenuViewModel: ObservableObject {
                     requestDTO: MenuRequest()
                 )
                 let slides1: [PromoImageSlide] = menu.promos.map { .init(dto: $0) }
-                let categories1: [MenuCategory] = menu.categories.map { .init(dto: $0) }
+                let categories1: [MenuCategory] = menu.categories.map { .init(dto: $0) }.reversed()
                 let categoryToToppings1 = Dictionary(
                     uniqueKeysWithValues: categories1.map {
                         return ($0.id, $0)
@@ -131,7 +131,7 @@ class MenuViewModel: ObservableObject {
                             imageURL: dto.image,
                             available: dto.availability,
                             cookingTime: dto.cookTime
-                        )}
+                        )}.reversed()
                 
                 let gruppedItems1 = Dictionary(grouping: items1, by: { $0.category.id })
                 
