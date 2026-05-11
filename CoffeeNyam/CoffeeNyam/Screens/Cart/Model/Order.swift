@@ -73,3 +73,28 @@ struct Order: Identifiable, Equatable, Hashable {
         }
     }
 }
+
+
+extension Order.Status {
+    init(socketStatus: OrderSocketStatus) {
+        switch socketStatus {
+        case .creating:
+            self = .accepted
+
+        case .created:
+            self = .accepted
+
+        case .cooking:
+            self = .preparing
+
+        case .waiting:
+            self = .readyForPickup
+
+        case .done:
+            self = .completed
+
+        case .cancel:
+            self = .completed
+        }
+    }
+}

@@ -8,11 +8,26 @@
 import SwiftUI
 
 struct OrderView: View {
+    @StateObject private var vm: OrderViewModel
     @Binding var currentOrder: Order
     let height: CGFloat
     let onHide: () -> Void
+    
+    init(
+        currentOrder: Binding<Order>,
+        height: CGFloat,
+        onHide: @escaping () -> Void,
+        orderId: UUID
+    ) {
+        self._vm = StateObject(
+            wrappedValue: OrderViewModel(orderId: orderId.uuidString)
+        )
 
-    @State private var displayedStatus: Order.Status = .accepted
+        self._currentOrder = currentOrder
+        self.height = height
+        self.onHide = onHide
+    }
+    
     @State private var isHiding = false
     @State private var hideWorkItem: DispatchWorkItem?
 
@@ -50,7 +65,7 @@ struct OrderView: View {
                 Spacer(minLength: 0)
 
                 HStack(alignment: .bottom, spacing: 16) {
-                    OrderProgressView(status: displayedStatus)
+                    OrderProgressView(status: vm.displayedStatus)
                         .frame(maxWidth: .infinity)
                         .frame(height: 58)
 
@@ -81,12 +96,14 @@ struct OrderView: View {
         .offset(y: isHiding ? -12 : 0)
         .animation(.easeInOut(duration: 0.28), value: isHiding)
         .onAppear {
-            displayedStatus = currentOrder.status
+            vm.displayedStatus = currentOrder.status
             handleAutoHideIfNeeded(for: currentOrder.status)
+            
+            //vm.startListening()
         }
         .onChange(of: currentOrder.status) { _, newStatus in
             withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-                displayedStatus = newStatus
+                vm.displayedStatus = newStatus
             }
             handleAutoHideIfNeeded(for: newStatus)
         }

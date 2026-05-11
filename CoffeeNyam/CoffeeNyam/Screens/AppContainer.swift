@@ -12,6 +12,8 @@ final class AppContainer {
     let localStorageManager: LocalStorageProtocol
     let tokenViewModel: TokenViewModel
     let networkService: NetworkServiceProtocol
+    let webSocketService: WebSocketServiceProtocol
+    let paymentWebSocketService: PaymentWebSocketServiceProtocol
     let imageService: ImageServiceProtocol
     let locationService: LocationService
     let appSessionStore: AppSessionStoreProtocol
@@ -27,6 +29,8 @@ final class AppContainer {
         let localStorageManager = LocalStorageManager()
         let tokenViewModel = TokenViewModel()
         let networkService = NetworkService(tokenViewModel: tokenViewModel)
+        let webSocketService = WebSocketService()
+        let paymentWebSocketService = PaymentWebSocketService(webSocketService: webSocketService)
         let imageService = ImageService(localStorageManager: localStorageManager)
         let locationService = LocationService()
         let coordinator = Coordinator()
@@ -37,6 +41,8 @@ final class AppContainer {
         self.localStorageManager = localStorageManager
         self.tokenViewModel = tokenViewModel
         self.networkService = networkService
+        self.webSocketService = webSocketService
+        self.paymentWebSocketService = paymentWebSocketService
         self.imageService = imageService
         self.locationService = locationService
         self.coordinator = coordinator
@@ -47,7 +53,7 @@ final class AppContainer {
             tokenViewModel: tokenViewModel
         )
         self.menuViewModel = MenuViewModel(networkService: networkService)
-        self.cartViewModel = CartViewModel(networkService: networkService)
+        self.cartViewModel = CartViewModel(networkService: networkService, paymentService: paymentWebSocketService)
         self.profileViewModel = ProfileViewModel(networkService: networkService)
     }
 }

@@ -12,6 +12,8 @@ struct APIRoutes {
     let baseURL = URL(string: "https://coffeenyam.ru/")
     let socketURL = URL(string: "ws://coffeenyam.ru/")
     
+    let socketURLString = "ws://coffeenyam.ru"
+    
     // Потом вынести
     static let brandID: String = "1e94d32f-d9e6-41ef-bcca-bcb32aab0172" // 1e94d32f-d9e6-41ef-bcca-bcb32aab0172
     
@@ -39,7 +41,8 @@ struct APIRoutes {
     let makeOrder: String = "/orders"
     let getOrders: String = "/orders"
     let getOrder: String = "/orders/<orderId>"
-    let supscribeToStatusOfOrder: String = "/orders/<orderId>/status"
+    let supscribeToStatusOfOrder: String = "/ws?order_id=<orderId>"
+    let supscribeToStatusOfPay: String = "/orders/<orderId>/pay"
     
     // YES
     // MARK: Profile

@@ -17,6 +17,8 @@ class RegistrationViewModel: ObservableObject {
     let codeFormatter: Formatter
     let phoneValidator: Validator
     
+    lazy var setMockPhone: (String?) -> Void = { _ in }
+    
     init(networkService: NetworkServiceProtocol,
          tokenViewModel: TokenViewModelProtocol,
     
@@ -67,7 +69,8 @@ class RegistrationViewModel: ObservableObject {
     }
     
     func mockCheckCode(phoneNumber: String, code: String, ifInvalideCode: @escaping (() -> Void), ifValideCode: @escaping (() -> Void)) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.tokenViewModel.setToken("any.eyJ1c2VyX2lkIjoiNTUwZTg0MDAtZTI5Yi00MWQ0LWE3MTYtNDQ2NjU1NDQwMDAwIn0.any")
             ifValideCode()
         }
     }

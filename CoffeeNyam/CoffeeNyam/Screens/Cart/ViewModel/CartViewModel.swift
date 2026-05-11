@@ -23,9 +23,12 @@ class CartViewModel: ObservableObject {
     
     let networkService: NetworkServiceProtocol
     @Published var addresses: [Address] = []
+    
+    let paymentService: PaymentWebSocketServiceProtocol
         
-    init(networkService: NetworkServiceProtocol) {
+    init(networkService: NetworkServiceProtocol, paymentService: PaymentWebSocketServiceProtocol) {
         self.networkService = networkService
+        self.paymentService = paymentService
     }
         
     var timeToCook: Int {
@@ -140,12 +143,15 @@ class CartViewModel: ObservableObject {
     }
     
     func pay(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<UUID, Error>) -> Void) {
-        sendMockOrder { //sendOrder { [weak self] in
+        sendOrder { [weak self] in
             switch $0 {
             case .success(let (url, id)):
-//                openURL(url)
-//                 добавить потом веб сокет
-                complitionPay(.success(id))
+                openURL(url)
+                if let socketURL = URL(string: (APIRoutes().socketURLString + APIRoutes().supscribeToStatusOfPay).replacingOccurrences(of: "<orderId>", with: id.uuidString)) {
+                    self?.paymentService.waitPaymentResult(socketURL: socketURL, orderId: id, complitionPay: complitionPay)
+                } else {
+                    complitionPay(.failure(CancellationError()))
+                }
             case .failure(let error):
                 complitionPay(.failure(error))
             }
@@ -172,13 +178,9 @@ class CartViewModel: ObservableObject {
     }
     
     
-    func sendMockOrder(complitionSend: @escaping (Result<(URL, UUID), Error>) -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            if let url = URL(string: "https://coffeenyam.ru/") {
-                complitionSend(.success((url, UUID())))
-            } else {
-                complitionSend(.failure(CancellationError()))
-            }
+    func payMock(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<UUID, Error>) -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            complitionPay(.success(UUID()))
         }
     }
 }

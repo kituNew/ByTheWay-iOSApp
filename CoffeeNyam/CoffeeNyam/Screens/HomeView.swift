@@ -104,11 +104,10 @@ struct HomeView: View {
             
             isAuthenticated = appSessionStore.isAuthenticated
             
-            
-            tokenViewModel.setToken("any.eyJ1c2VyX2lkIjoiNTUwZTg0MDAtZTI5Yi00MWQ0LWE3MTYtNDQ2NjU1NDQwMDAwIn0.any")
+            registrationViewModel.setMockPhone = profileViewModel.setMockPhone
             
 //            MARK: Включить с бэком
-//            TokenViewModel.shared.refreshToken(falture: profileViewModel.logout)
+//            tokenViewModel.refreshToken(falture: profileViewModel.logout)
             menuViewModel.loadMenu()
 //            menuViewModel.load()
         }

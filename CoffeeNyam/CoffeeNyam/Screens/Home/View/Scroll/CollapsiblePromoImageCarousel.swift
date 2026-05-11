@@ -95,9 +95,7 @@ struct CollapsiblePromoImageCarousel: View {
                 }
             }
             
-            if let currentOrderBinding = Binding($currentOrder) {
-                OrderView(currentOrder: currentOrderBinding, height: orderViewHeight, onHide: { currentOrder = nil })
-            }
+            orderViewLayer
         }
         .background(whiteBG)
         .onAppear {
@@ -143,6 +141,22 @@ struct CollapsiblePromoImageCarousel: View {
                 selection = (selection + 1) % slides.count
             }
             nextAutoScrollAllowedAt = Date().addingTimeInterval(autoScrollInterval)
+        }
+    }
+    
+    @ViewBuilder
+    private var orderViewLayer: some View {
+        if let currentOrderBinding = Binding($currentOrder) {
+            let order = currentOrderBinding.wrappedValue
+
+            OrderView(
+                currentOrder: currentOrderBinding,
+                height: orderViewHeight,
+                onHide: {
+                    currentOrder = nil
+                },
+                orderId: order.id
+            )
         }
     }
 }

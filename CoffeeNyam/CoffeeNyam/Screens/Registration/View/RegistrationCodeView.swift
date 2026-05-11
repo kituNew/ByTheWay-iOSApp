@@ -133,6 +133,7 @@ public struct RegistrationCodeView: View {
                 }) {
                     isAuthenticated = true
                     appSessionStore.isAuthenticated = true
+                    vm.setMockPhone(phoneNumber)
                     coordinator.dismissSheet()
                 }
             }

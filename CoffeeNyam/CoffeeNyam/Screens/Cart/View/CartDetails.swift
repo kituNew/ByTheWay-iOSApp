@@ -97,7 +97,7 @@ struct CartDetails: View {
                 priceText: "\(vm.summCount)₽"
             ) {
                 isLoading = true
-                vm.pay(
+                vm.payMock(
                     openURL: { url in
                         openURL(url)
                     },

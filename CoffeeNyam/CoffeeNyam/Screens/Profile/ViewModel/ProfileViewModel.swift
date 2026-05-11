@@ -11,6 +11,11 @@ import Foundation
 class ProfileViewModel: ObservableObject {
     @Published var user: User?
     
+    var mockphone: String? = nil
+    lazy var setMockPhone: (String?) -> Void = { [weak self] in
+        self?.mockphone = $0
+    }
+    
     let networkService: NetworkServiceProtocol
     
     init(networkService: NetworkServiceProtocol) {
@@ -73,7 +78,7 @@ class ProfileViewModel: ObservableObject {
     
     func loadMockUser() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-            self?.user = User(phone: "71231231212")
+            self?.user = User(phone: self?.mockphone ?? "71231231212")
         }
     }
     
