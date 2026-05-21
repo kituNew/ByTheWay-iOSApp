@@ -40,6 +40,7 @@ struct HistoryOfOrdersView: View {
             Text("История заказов")
                 .font(.system(size: 24, weight: .semibold))
                 .foregroundStyle(Color.brandGreen)
+                .accessibilityIdentifier("historyProfile.mainText")
 
             HStack {
                 BackButton(close: {

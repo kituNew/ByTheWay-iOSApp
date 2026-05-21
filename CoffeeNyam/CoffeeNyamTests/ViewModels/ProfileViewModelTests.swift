@@ -115,9 +115,8 @@ final class ProfileViewModelTests: XCTestCase {
         XCTAssertEqual(networkService.userDeleteRequestCount, 1)
     }
 
-    func test_deliteAccount_doesNotCallLogoutOnFailure() async {
-        let exp = expectation(description: "logout not called")
-        exp.isInverted = true
+    func test_deliteAccount_callsLogoutOnFailure() async {
+        let exp = expectation(description: "logout called")
         networkService.error = MockError.sample
 
         sut.logout = {
@@ -126,11 +125,11 @@ final class ProfileViewModelTests: XCTestCase {
 
         sut.deliteAccount()
 
-        await fulfillment(of: [exp], timeout: 0.3)
+        await fulfillment(of: [exp], timeout: 1.0)
         XCTAssertEqual(networkService.userDeleteRequestCount, 1)
     }
 
-    func test_loadMockUser_setsUser() async {
+    func test_loadMockUser_usesDefaultPhone() async {
         sut.user = nil
 
         sut.loadMockUser()
@@ -139,6 +138,17 @@ final class ProfileViewModelTests: XCTestCase {
 
         XCTAssertNotNil(sut.user)
         XCTAssertEqual(sut.user?.phone, "71231231212")
+    }
+
+    func test_loadMockUser_usesInjectedMockPhone() async {
+        sut.user = nil
+        sut.setMockPhone("79998887766")
+
+        sut.loadMockUser()
+
+        try? await Task.sleep(nanoseconds: 120_000_000)
+
+        XCTAssertEqual(sut.user?.phone, "79998887766")
     }
 
     func test_loadUser_success_setsMappedUser() async {
@@ -158,14 +168,18 @@ final class ProfileViewModelTests: XCTestCase {
         XCTAssertEqual(networkService.userRequestCount, 1)
     }
 
-    func test_loadUser_failure_keepsUserUnchanged() async {
+    func test_loadUser_failure_callsLogoutAndKeepsUserUnchanged() async {
+        let exp = expectation(description: "logout called")
         let existingUser = makeUser()
         sut.user = existingUser
+        sut.logout = {
+            exp.fulfill()
+        }
         networkService.error = MockError.sample
 
         sut.loadUser()
 
-        try? await Task.sleep(nanoseconds: 120_000_000)
+        await fulfillment(of: [exp], timeout: 1.0)
 
         XCTAssertEqual(sut.user?.id, existingUser.id)
         XCTAssertEqual(networkService.userRequestCount, 1)

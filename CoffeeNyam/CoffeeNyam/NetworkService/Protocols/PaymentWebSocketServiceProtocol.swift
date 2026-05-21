@@ -10,7 +10,7 @@ import Foundation
 protocol PaymentWebSocketServiceProtocol {
     func waitPaymentResult(
         socketURL: URL,
-        orderId: UUID,
-        complitionPay: @escaping (Result<UUID, Error>) -> Void
+        order: Order,
+        complitionPay: @escaping (Result<Order, Error>) -> Void
     )
 }

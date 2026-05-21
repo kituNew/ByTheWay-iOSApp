@@ -426,20 +426,23 @@ public struct MenuTileDetails: View {
 
                 LazyVGrid(columns: gridColumns, spacing: 12) {
                     ForEach(Array(items.enumerated()), id: \.offset) { idx, t in
-                        ToppingTile(
-                            isOn: selection.contains(idx),
-                            title: t.name,
-                            price: Int(t.price),
-                            imageURL: t.imageURL,
-                            plaseholderImage: t.placeholderImage
-                        )
-                        .onTapGesture {
+                        Button {
                             if selection.contains(idx) {
                                 selection.remove(idx)
                             } else {
                                 selection.insert(idx)
                             }
+                        } label: {
+                            ToppingTile(
+                                isOn: selection.contains(idx),
+                                title: t.name,
+                                price: Int(t.price),
+                                imageURL: t.imageURL,
+                                plaseholderImage: t.placeholderImage
+                            )
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("menuDetails.topping.\(t.id)")
                     }
                 }
             }
@@ -522,6 +525,7 @@ public struct MenuTileDetails: View {
                 .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 10)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("menuDetails.addToCartButton")
         }
     }
 }

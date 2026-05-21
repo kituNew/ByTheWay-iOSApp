@@ -25,12 +25,14 @@ struct CategoryTabBarVertical: View {
                         CategoryPill(title: category.name, isActive: isActive)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("menu.category.\(category.id)")
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
         .background(Color.white)
+        .accessibilityIdentifier("menu.categoryBar")
     }
 }
 

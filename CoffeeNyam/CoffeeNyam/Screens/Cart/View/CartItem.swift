@@ -77,6 +77,8 @@ struct CartItem: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.white)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("cartDetails.item.\(key.id)")
         // если хочешь разделитель снизу как в списке:
 //        .overlay(alignment: .bottom) {
 //            Rectangle()

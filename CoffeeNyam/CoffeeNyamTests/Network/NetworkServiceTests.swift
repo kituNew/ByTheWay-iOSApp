@@ -381,6 +381,8 @@ private struct EndpointStub: Endpoint {
 private final class TokenViewModelMock: TokenViewModelProtocol {
     weak var networkService: NetworkServiceProtocol?
     var token: String?
+    var shouldFailRefresh = false
+    private(set) var refreshTokenCalled = false
 
     func setToken(_ token: String) {
         self.token = token
@@ -394,7 +396,7 @@ private final class TokenViewModelMock: TokenViewModelProtocol {
         token = nil
     }
 
-    func refreshToken() {}
+    func refreshToken(falture: (() -> Void)?) {}
 }
 
 private final class URLProtocolMock: URLProtocol {

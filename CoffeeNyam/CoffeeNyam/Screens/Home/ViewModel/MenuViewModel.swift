@@ -44,10 +44,14 @@ class MenuViewModel: ObservableObject {
 
     
     func load() {
+        loadMockMenu(delay: 2.5)
+    }
+
+    func loadMockMenu(delay: TimeInterval = 0) {
         errorItems = nil
         isLoadingItems = true
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self else { return }
             
             self.categories = [.init(id: "0", name: "Вторые блюда", toppings: [
@@ -106,6 +110,11 @@ class MenuViewModel: ObservableObject {
     }
     
     func loadMenu() {
+        guard !AppLaunchConfiguration.shouldUseMockMenu else {
+            loadMockMenu()
+            return
+        }
+        
         errorItems = nil
         isLoadingItems = true
         
@@ -122,12 +131,13 @@ class MenuViewModel: ObservableObject {
                         return ($0.id, $0)
                     }
                 )
+                let fallbackCategory = try categories1.first(orThrow: CancellationError())
                 let items1: [MenuItem] = menu.items.map { dto in
                         .init(
                             id: dto.id,
                             name: dto.name,
                             price: Double(dto.price),
-                            category: categoryToToppings1[dto.category] ?? categories1[0],
+                            category: categoryToToppings1[dto.category] ?? fallbackCategory,
                             imageURL: dto.image,
                             available: dto.availability,
                             cookingTime: dto.cookTime

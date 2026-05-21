@@ -25,8 +25,20 @@ final class MenuViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_load_populatesCategoriesItemsSlidesAndGroupedItems() {
+    func test_isDisableProfileButton_returnsTrueWhileLoadingOrWhenErrorExists() {
+        XCTAssertFalse(sut.isDisableProfileButton)
+
+        sut.isLoadingItems = true
+        XCTAssertTrue(sut.isDisableProfileButton)
+
+        sut.isLoadingItems = false
+        sut.errorItems = MockError.sample
+        XCTAssertTrue(sut.isDisableProfileButton)
+    }
+
+    func test_load_populatesCategoriesItemsSlidesAndGroupedItems() async {
         sut.load()
+        await waitUntilLoaded(timeoutNanoseconds: 3_000_000_000)
 
         XCTAssertEqual(sut.categories.count, 3)
         XCTAssertEqual(sut.items.count, 12)
@@ -36,10 +48,12 @@ final class MenuViewModelTests: XCTestCase {
         XCTAssertEqual(sut.gruppedItems["0"]?.count, 4)
         XCTAssertEqual(sut.gruppedItems["1"]?.count, 4)
         XCTAssertEqual(sut.gruppedItems["2"]?.count, 4)
+        XCTAssertFalse(sut.isLoadingItems)
     }
 
-    func test_load_buildsCategoryToToppingsDictionary() {
+    func test_load_buildsCategoryToToppingsDictionary() async {
         sut.load()
+        await waitUntilLoaded(timeoutNanoseconds: 3_000_000_000)
 
         XCTAssertEqual(sut.categoryToToppings["0"]?.name, "Вторые блюда")
         XCTAssertEqual(sut.categoryToToppings["1"]?.name, "Шаурма")
@@ -58,23 +72,52 @@ final class MenuViewModelTests: XCTestCase {
         XCTAssertEqual(sut.currentOrder, order)
     }
 
-    func test_getExtendentItem_returnsItemWithMockDescriptionAndWeight() {
+    func test_getExtendentItem_whenItemExists_returnsItemWithMockDescriptionAndWeight() {
         let item = makeMenuItem()
+        sut.items = [item]
+        sut.gruppedItems = Dictionary(grouping: sut.items, by: { $0.category.id })
 
         let exp = expectation(description: "completion called")
-        var received: MenuItem?
+        var receivedResult: Result<MenuItem, Error>?
 
-        sut.getExtendentItem(item: item) { newItem in
-            received = newItem
+        sut.getExtendentItem(item: item) { result in
+            receivedResult = result
             exp.fulfill()
         }
 
-        wait(for: [exp], timeout: 0.2)
+        wait(for: [exp], timeout: 1.0)
 
-        XCTAssertEqual(received?.id, item.id)
-        XCTAssertEqual(received?.name, item.name)
-        XCTAssertEqual(received?.description, "Ням-ням")
-        XCTAssertEqual(received?.weight, 300)
+        guard let receivedResult,
+              case let .success(received) = receivedResult else {
+            return XCTFail("Expected success")
+        }
+
+        XCTAssertEqual(received.id, item.id)
+        XCTAssertEqual(received.name, item.name)
+        XCTAssertEqual(received.description, "Ням-ням")
+        XCTAssertEqual(received.weight, 300)
+        XCTAssertEqual(sut.items.first?.description, "Ням-ням")
+        XCTAssertEqual(sut.gruppedItems[item.category.id]?.first?.weight, 300)
+    }
+
+    func test_getExtendentItem_whenItemDoesNotExist_returnsFailure() {
+        let item = makeMenuItem()
+
+        let exp = expectation(description: "completion called")
+        var receivedResult: Result<MenuItem, Error>?
+
+        sut.getExtendentItem(item: item) { result in
+            receivedResult = result
+            exp.fulfill()
+        }
+
+        wait(for: [exp], timeout: 1.0)
+
+        guard let receivedResult,
+              case .failure = receivedResult else {
+            return XCTFail("Expected failure")
+        }
+        XCTAssertTrue(sut.items.isEmpty)
     }
 
     func test_loadMenu_success_mapsDTOToPublishedState() async {
@@ -88,27 +131,29 @@ final class MenuViewModelTests: XCTestCase {
         XCTAssertEqual(sut.slides.map(\.imageUrl), ["https://cdn/promo1.png", "https://cdn/promo2.png"])
 
         XCTAssertEqual(sut.categories.count, 2)
-        XCTAssertEqual(sut.categories.map(\.id), ["c1", "c2"])
-        XCTAssertEqual(sut.categories.map(\.name), ["Coffee", "Desserts"])
+        XCTAssertEqual(sut.categories.map(\.id), ["c2", "c1"])
+        XCTAssertEqual(sut.categories.map(\.name), ["Desserts", "Coffee"])
 
         XCTAssertEqual(sut.categoryToToppings["c1"]?.toppings.count, 1)
         XCTAssertEqual(sut.categoryToToppings["c1"]?.toppings.first?.name, "Milk")
         XCTAssertEqual(sut.categoryToToppings["c1"]?.toppings.first?.price, 20)
 
         XCTAssertEqual(sut.items.count, 3)
-        XCTAssertEqual(sut.items[0].id, "i1")
-        XCTAssertEqual(sut.items[0].name, "Latte")
-        XCTAssertEqual(sut.items[0].price, 250)
-        XCTAssertEqual(sut.items[0].category.id, "c1")
-        XCTAssertEqual(sut.items[0].imageURL, "https://cdn/latte.png")
-        XCTAssertEqual(sut.items[0].available, true)
-        XCTAssertEqual(sut.items[0].cookingTime, 7)
+        XCTAssertEqual(sut.items.map(\.id), ["i3", "i2", "i1"])
+        XCTAssertEqual(sut.items[2].name, "Latte")
+        XCTAssertEqual(sut.items[2].price, 250)
+        XCTAssertEqual(sut.items[2].category.id, "c1")
+        XCTAssertEqual(sut.items[2].imageURL, "https://cdn/latte.png")
+        XCTAssertEqual(sut.items[2].available, true)
+        XCTAssertEqual(sut.items[2].cookingTime, 7)
 
         XCTAssertEqual(sut.gruppedItems["c1"]?.count, 2)
         XCTAssertEqual(sut.gruppedItems["c2"]?.count, 1)
+        XCTAssertFalse(sut.isLoadingItems)
+        XCTAssertNil(sut.errorItems)
     }
 
-    func test_loadMenu_unknownCategory_fallsBackToFirstCategory() async {
+    func test_loadMenu_unknownCategory_fallsBackToFirstReversedCategory() async {
         networkService.menuDTO = makeMenuDTOWithUnknownCategory()
 
         sut.loadMenu()
@@ -120,7 +165,20 @@ final class MenuViewModelTests: XCTestCase {
         XCTAssertEqual(sut.gruppedItems["c1"]?.count, 1)
     }
 
-    func test_loadMenu_failure_keepsStateUnchanged() async {
+    func test_loadMenu_whenCategoriesAreEmpty_setsErrorAndDoesNotCrash() async {
+        networkService.menuDTO = makeMenuDTOWithEmptyCategoriesAndItem()
+
+        sut.loadMenu()
+        await waitUntil { self.sut.isLoadingItems == false }
+
+        XCTAssertTrue(sut.categories.isEmpty)
+        XCTAssertTrue(sut.items.isEmpty)
+        XCTAssertTrue(sut.gruppedItems.isEmpty)
+        XCTAssertNotNil(sut.errorItems)
+        XCTAssertFalse(sut.isLoadingItems)
+    }
+
+    func test_loadMenu_failure_setsErrorAndStopsLoading() async {
         networkService.error = MockError.sample
         XCTAssertTrue(sut.categories.isEmpty)
         XCTAssertTrue(sut.items.isEmpty)
@@ -128,49 +186,114 @@ final class MenuViewModelTests: XCTestCase {
         XCTAssertTrue(sut.gruppedItems.isEmpty)
 
         sut.loadMenu()
-
-        try? await Task.sleep(nanoseconds: 150_000_000)
+        await waitUntil { self.sut.isLoadingItems == false }
 
         XCTAssertTrue(sut.categories.isEmpty)
         XCTAssertTrue(sut.items.isEmpty)
         XCTAssertTrue(sut.slides.isEmpty)
         XCTAssertTrue(sut.gruppedItems.isEmpty)
+        XCTAssertNotNil(sut.errorItems)
+        XCTAssertFalse(sut.isLoadingItems)
     }
 
-    func test_getRealExtendentItem_success_returnsMappedMenuItem() {
+    func test_getRealExtendentItem_success_updatesStoredItemAndReturnsMappedMenuItem() {
         let item = makeMenuItem()
+        sut.items = [item]
+        sut.gruppedItems = Dictionary(grouping: sut.items, by: { $0.category.id })
         networkService.menuExtentionItemDTO = MenuExtentionItemDTO(
             id: "i1",
             name: "Latte XL",
             price: 320,
-            category: "c1",
-            imageURL: "https://cdn/latte-xl.png",
+            category_id: "c1",
+            category_name: "Coffee",
+            image: "https://cdn/latte-xl.png",
             imagePlaseholder: "FoodMock",
-            available: false,
-            cookingTime: 11,
+            availability: false,
+            cooktime: 11,
             description: "Big coffee",
             weight: 450
         )
 
         let exp = expectation(description: "completion called")
-        var received: MenuItem?
+        var receivedResult: Result<MenuItem, Error>?
 
-        sut.getRealExtendentItem(item: item) { newItem in
-            received = newItem
+        sut.getRealExtendentItem(item: item) { result in
+            receivedResult = result
             exp.fulfill()
         }
 
         wait(for: [exp], timeout: 1.0)
 
-        XCTAssertEqual(received?.id, "i1")
-        XCTAssertEqual(received?.name, "Latte XL")
-        XCTAssertEqual(received?.price, 320)
-        XCTAssertEqual(received?.category, item.category)
-        XCTAssertEqual(received?.imageURL, "https://cdn/latte-xl.png")
-        XCTAssertEqual(received?.available, false)
-        XCTAssertEqual(received?.cookingTime, 11)
-        XCTAssertEqual(received?.description, "Big coffee")
-        XCTAssertEqual(received?.weight, 450)
+        guard let receivedResult,
+              case let .success(received) = receivedResult else {
+            return XCTFail("Expected success")
+        }
+
+        XCTAssertEqual(received.id, "i1")
+        XCTAssertEqual(received.name, "Latte XL")
+        XCTAssertEqual(received.price, 320)
+        XCTAssertEqual(received.category, item.category)
+        XCTAssertEqual(received.imageURL, "https://cdn/latte-xl.png")
+        XCTAssertEqual(received.available, false)
+        XCTAssertEqual(received.cookingTime, 11)
+        XCTAssertEqual(received.description, "Big coffee")
+        XCTAssertEqual(received.weight, 450)
+
+        XCTAssertEqual(sut.items.first?.name, "Latte XL")
+        XCTAssertEqual(sut.gruppedItems[item.category.id]?.first?.weight, 450)
+    }
+
+    func test_getRealExtendentItem_whenItemIsMissing_returnsFailure() {
+        let item = makeMenuItem()
+        networkService.menuExtentionItemDTO = MenuExtentionItemDTO(
+            id: "i1",
+            name: "Latte XL",
+            price: 320,
+            category_id: "c1",
+            category_name: "Coffee",
+            image: "https://cdn/latte-xl.png",
+            imagePlaseholder: "FoodMock",
+            availability: true,
+            cooktime: 11,
+            description: nil,
+            weight: nil
+        )
+
+        let exp = expectation(description: "completion called")
+        var receivedResult: Result<MenuItem, Error>?
+
+        sut.getRealExtendentItem(item: item) { result in
+            receivedResult = result
+            exp.fulfill()
+        }
+
+        wait(for: [exp], timeout: 1.0)
+
+        guard let receivedResult,
+              case .failure = receivedResult else {
+            return XCTFail("Expected failure")
+        }
+    }
+
+    func test_getRealExtendentItem_whenNetworkFails_returnsFailure() {
+        let item = makeMenuItem()
+        sut.items = [item]
+        networkService.error = MockError.sample
+
+        let exp = expectation(description: "completion called")
+        var receivedResult: Result<MenuItem, Error>?
+
+        sut.getRealExtendentItem(item: item) { result in
+            receivedResult = result
+            exp.fulfill()
+        }
+
+        wait(for: [exp], timeout: 1.0)
+
+        guard let receivedResult,
+              case .failure = receivedResult else {
+            return XCTFail("Expected failure")
+        }
     }
 }
 
@@ -202,6 +325,7 @@ private extension MenuViewModelTests {
         cart[item] = 1
 
         return Order(
+            id: UUID(uuidString: "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA")!,
             cart: cart,
             cutlery: 1,
             address: address,
@@ -284,11 +408,38 @@ private extension MenuViewModelTests {
         )
     }
 
+    func makeMenuDTOWithEmptyCategoriesAndItem() -> MenuDTO {
+        MenuDTO(
+            promos: [],
+            categories: [],
+            items: [
+                MenuItemDTO(
+                    id: "i1",
+                    name: "Mystery Item",
+                    image: "https://cdn/item.png",
+                    category: "unknown-category",
+                    price: 100,
+                    cookTime: 3,
+                    availability: true
+                )
+            ]
+        )
+    }
+
     func waitUntilLoaded(timeoutNanoseconds: UInt64 = 500_000_000) async {
+        await waitUntil(timeoutNanoseconds: timeoutNanoseconds) {
+            !self.sut.items.isEmpty
+        }
+    }
+
+    func waitUntil(
+        timeoutNanoseconds: UInt64 = 500_000_000,
+        condition: @escaping () -> Bool
+    ) async {
         let deadline = DispatchTime.now().uptimeNanoseconds + timeoutNanoseconds
 
-        while sut.items.isEmpty && DispatchTime.now().uptimeNanoseconds < deadline {
-            await Task.yield()
+        while !condition() && DispatchTime.now().uptimeNanoseconds < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
         }
     }
 }
@@ -310,14 +461,14 @@ private final class NetworkServiceMock: NetworkServiceProtocol {
             throw error
         }
 
-        if Response.self == MenuDTO.self, let menuDTO {
+        if endpoint is MenuEndpoint, let menuDTO {
             return menuDTO as! Response
         }
 
-        if Response.self == MenuExtentionItemDTO.self, let menuExtentionItemDTO {
+        if endpoint is MenuExtentionItemEndpoint, let menuExtentionItemDTO {
             return menuExtentionItemDTO as! Response
         }
 
-        fatalError("Unexpected response type: \(Response.self)")
+        fatalError("Unexpected endpoint: \(type(of: endpoint)), response: \(Response.self)")
     }
 }

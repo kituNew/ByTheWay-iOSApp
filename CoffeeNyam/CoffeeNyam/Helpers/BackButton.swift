@@ -22,5 +22,6 @@ struct BackButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("navigation.backButton")
     }
 }

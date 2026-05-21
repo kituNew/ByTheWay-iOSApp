@@ -103,9 +103,8 @@ struct CartDetails: View {
                     },
                     complitionPay: {
                         switch $0 {
-                        case .success(let id):
+                        case .success(let order):
                             isLoading = false
-                            let order = vm.makeOrder(id: id)
                             setOrder(order)
                             user?.orders.append(order)
                             user?.myAddress = vm.deliveryAddress

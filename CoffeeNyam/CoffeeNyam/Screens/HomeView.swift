@@ -12,25 +12,25 @@ struct HomeView: View {
     let tokenViewModel: TokenViewModel
     let networkService: NetworkServiceProtocol
     let imageService: ImageServiceProtocol
-    let locationService: LocationService
+    let locationService: LocationServiceProtocol
     let appSessionStore: AppSessionStoreProtocol
 
     @StateObject private var coordinator: Coordinator
+    @StateObject private var rootViewModel: RootViewModel
     @StateObject private var registrationViewModel: RegistrationViewModel
     @StateObject private var menuViewModel: MenuViewModel
     @StateObject private var cartViewModel: CartViewModel
     @StateObject private var profileViewModel: ProfileViewModel
-
-    @State private var isAuthenticated = false
 
     init(
         localStorageManager: LocalStorageProtocol,
         tokenViewModel: TokenViewModel,
         networkService: NetworkServiceProtocol,
         imageService: ImageServiceProtocol,
-        locationService: LocationService,
+        locationService: LocationServiceProtocol,
         appSessionStore: AppSessionStoreProtocol,
         coordinator: Coordinator,
+        rootViewModel: RootViewModel,
         registrationViewModel: RegistrationViewModel,
         menuViewModel: MenuViewModel,
         cartViewModel: CartViewModel,
@@ -44,6 +44,7 @@ struct HomeView: View {
         self.appSessionStore = appSessionStore
 
         _coordinator = StateObject(wrappedValue: coordinator)
+        _rootViewModel = StateObject(wrappedValue: rootViewModel)
         _registrationViewModel = StateObject(wrappedValue: registrationViewModel)
         _menuViewModel = StateObject(wrappedValue: menuViewModel)
         _cartViewModel = StateObject(wrappedValue: cartViewModel)
@@ -53,8 +54,8 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             Group {
-                if !isAuthenticated {
-                    RegistrationView(isAuthenticated: $isAuthenticated)
+                if !rootViewModel.isAuthenticated {
+                    RegistrationView(isAuthenticated: $rootViewModel.isAuthenticated)
                         .environmentObject(coordinator)
                         .environmentObject(registrationViewModel)
                 } else {
@@ -82,34 +83,24 @@ struct HomeView: View {
         .sheet(item: $coordinator.presentedSheet) { sheet in
             sheetView(for: sheet)
         }
-        .onAppear {            
+        .onAppear {
             profileViewModel.logout = {
-                DispatchQueue.main.async {
-                    isAuthenticated = false
-                    appSessionStore.isAuthenticated = false
-                    tokenViewModel.deliteToken()
-                    coordinator.presentedSheet = nil
-                    coordinator.popToRoot()
-                    cartViewModel.items = [:]
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.005) {
-                        menuViewModel.currentOrder = nil
-                    }
+                Task { @MainActor in
+                    rootViewModel.logout()
                 }
             }
             
-            locationService.requestCurrentLocation { location in
-//                cartViewModel.loadAddress(userLocation: location)
-                cartViewModel.loadMockAddress(userLocation: location, falture: profileViewModel.logout)
-            }
-            
-            isAuthenticated = appSessionStore.isAuthenticated
-            
+            rootViewModel.syncAuthenticationState()
             registrationViewModel.setMockPhone = profileViewModel.setMockPhone
             
 //            MARK: Включить с бэком
 //            tokenViewModel.refreshToken(falture: profileViewModel.logout)
+//            locationService.requestCurrentLocation { location in
+//                cartViewModel.loadAddress(userLocation: location, falture: profileViewModel.logout)
+//            }
+            
+            cartViewModel.loadMockAddress()
             menuViewModel.loadMenu()
-//            menuViewModel.load()
         }
     }
     
@@ -137,7 +128,7 @@ struct HomeView: View {
             CartGetPayView(close: { coordinator.presentedSheet = nil })
                 .environmentObject(cartViewModel)
         case .registrationCode(let phoneNumber):
-            RegistrationCodeView(appSessionStore: appSessionStore, phoneNumber: phoneNumber, isAuthenticated: $isAuthenticated)
+            RegistrationCodeView(appSessionStore: appSessionStore, phoneNumber: phoneNumber, isAuthenticated: $rootViewModel.isAuthenticated)
                 .environmentObject(coordinator)
                 .environmentObject(registrationViewModel)
         }

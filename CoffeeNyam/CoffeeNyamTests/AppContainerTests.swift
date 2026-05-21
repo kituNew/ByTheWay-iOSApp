@@ -26,11 +26,15 @@ final class AppContainerTests: XCTestCase {
         XCTAssertNotNil(sut.localStorageManager)
         XCTAssertNotNil(sut.tokenViewModel)
         XCTAssertNotNil(sut.networkService)
+        XCTAssertNotNil(sut.webSocketService)
+        XCTAssertNotNil(sut.paymentWebSocketService)
         XCTAssertNotNil(sut.imageService)
         XCTAssertNotNil(sut.locationService)
+        XCTAssertNotNil(sut.appSessionStore)
 
         XCTAssertNotNil(sut.coordinator)
 
+        XCTAssertNotNil(sut.rootViewModel)
         XCTAssertNotNil(sut.registrationViewModel)
         XCTAssertNotNil(sut.menuViewModel)
         XCTAssertNotNil(sut.cartViewModel)
@@ -60,6 +64,12 @@ final class AppContainerTests: XCTestCase {
 
         XCTAssertTrue(
             (sut.profileViewModel.networkService as AnyObject) === (sut.networkService as AnyObject)
+        )
+    }
+
+    func test_init_injectsPaymentServiceIntoCartViewModel() {
+        XCTAssertTrue(
+            (sut.cartViewModel.paymentService as AnyObject) === (sut.paymentWebSocketService as AnyObject)
         )
     }
 

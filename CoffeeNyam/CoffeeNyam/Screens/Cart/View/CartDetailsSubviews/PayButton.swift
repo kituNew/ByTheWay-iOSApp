@@ -40,5 +40,6 @@ struct PayButton: View {
             .frame(height: 76)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("cart.payButton")
     }
 }

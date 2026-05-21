@@ -9,13 +9,13 @@ import Foundation
 
 
 final class OrderStatusWebSocketService: OrderStatusWebSocketServiceProtocol {
-    private let webSocketService: WebSocketService
+    private let webSocketService: WebSocketServiceProtocol
     private let decoder = JSONDecoder()
 
     private var listeningTask: Task<Void, Never>?
 
     init(
-        webSocketService: WebSocketService = WebSocketService()
+        webSocketService: WebSocketServiceProtocol = WebSocketService()
     ) {
         self.webSocketService = webSocketService
     }

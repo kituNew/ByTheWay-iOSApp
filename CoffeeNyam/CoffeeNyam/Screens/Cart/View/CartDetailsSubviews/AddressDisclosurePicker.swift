@@ -58,12 +58,14 @@ struct AddressDisclosurePicker: View {
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .stroke(Color.black.opacity(0.08), lineWidth: 1)
                             )
+                            .accessibilityIdentifier("cartDetails.deliveryAddressTextField")
                     }
                 }
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 14)
         }
+        .accessibilityIdentifier(mode == .delivery ? "cartDetails.deliveryAddressPicker" : "cartDetails.pickupAddressPicker")
         .onChange(of: mode) {
             if mode == .pickup, selection == nil {
                 selection = addresses.first

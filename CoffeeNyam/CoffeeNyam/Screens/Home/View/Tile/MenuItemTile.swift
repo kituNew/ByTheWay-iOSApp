@@ -13,12 +13,32 @@ struct MenuItemTile: View {
     let addToCart: (MenuItem) -> Void
     let itemCart: (MenuItem, Int) -> Void
     let countItems: (MenuItem) -> Int
+    private let imageWidth: CGFloat?
     
     private let cardRadius: CGFloat = 20
     private let imageRadius: CGFloat = 18
-    private let sizeOfImage : CGFloat = UIScreen.main.bounds.size.width * 0.38
+    private let actionBarHeight: CGFloat = 30
+    private var sizeOfImage: CGFloat {
+        imageWidth ?? UIScreen.main.bounds.size.width * 0.38
+    }
     static var width: CGFloat { UIScreen.main.bounds.size.width * 0.38 + 24 }
     static var height: CGFloat { UIScreen.main.bounds.size.width * 0.38 + 24 + 48 }
+
+    init(
+        item: MenuItem,
+        onAdd: @escaping (MenuItem) -> Void,
+        addToCart: @escaping (MenuItem) -> Void,
+        itemCart: @escaping (MenuItem, Int) -> Void,
+        countItems: @escaping (MenuItem) -> Int,
+        imageWidth: CGFloat? = nil
+    ) {
+        self.item = item
+        self.onAdd = onAdd
+        self.addToCart = addToCart
+        self.itemCart = itemCart
+        self.countItems = countItems
+        self.imageWidth = imageWidth
+    }
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -31,7 +51,6 @@ struct MenuItemTile: View {
                     .contentShape(RoundedRectangle(cornerRadius: imageRadius))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .frame(width: sizeOfImage, height: sizeOfImage*0.75)
-                    .aspectRatio(1, contentMode: .fit)
             }
             .overlay(alignment: .topTrailing) {
                 if !item.available {
@@ -53,26 +72,17 @@ struct MenuItemTile: View {
                 .foregroundStyle(.primary)
                 .frame(width: sizeOfImage, alignment: .leading)
             
-            Group {
-                if countItems(item) > 0 {
-                    WideStepperBar(
-                        count: countItems(item),
-                        minus: { itemCart(item, -1) },
-                        plus: { itemCart(item, 1) },
-                        enabled: item.available,
-                        accent: .brandGreen
-                    )
-                    .frame(height: 10)
-                } else {
-                    WideAddBar(
-                        action: { addToCart(item) },
-                        enabled: item.available,
-                        accent: .brandGreen
-                    )
-                    .frame(height: 10)
-                }
-            }
-            .padding(.vertical, 8)
+            StableCartActionBar(
+                count: countItems(item),
+                add: { addToCart(item) },
+                minus: { itemCart(item, -1) },
+                plus: { itemCart(item, 1) },
+                enabled: item.available,
+                accent: .brandGreen,
+                itemID: item.id
+            )
+            .frame(height: actionBarHeight, alignment: .center)
+            .transaction { $0.animation = nil }
         }
         .padding(12)
         .background(
@@ -82,6 +92,8 @@ struct MenuItemTile: View {
         )
         .onTapGesture { if item.available { onAdd(item) } }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("menuItem.tile.\(item.id)")
     }
 
     private func price(_ minorUnits: Double) -> String {
@@ -101,6 +113,46 @@ private struct TimeBadge: View {
         }
         .foregroundStyle(.secondary.opacity(0.55))
         .accessibilityLabel("Время приготовления \(text)")
+    }
+}
+
+private struct StableCartActionBar: View {
+    let count: Int
+    let add: () -> Void
+    let minus: () -> Void
+    let plus: () -> Void
+    var enabled: Bool
+    let accent: Color
+    let itemID: String
+
+    private var isInCart: Bool { count > 0 }
+
+    var body: some View {
+        ZStack(alignment: .center) {
+            WideAddBar(
+                action: add,
+                enabled: enabled,
+                accent: accent
+            )
+            .opacity(isInCart ? 0 : 1)
+            .allowsHitTesting(!isInCart)
+            .accessibilityHidden(isInCart)
+            .accessibilityIdentifier("menuItem.addButton.\(itemID)")
+
+            WideStepperBar(
+                count: count,
+                minus: minus,
+                plus: plus,
+                enabled: enabled,
+                accent: accent
+            )
+            .opacity(isInCart ? 1 : 0)
+            .allowsHitTesting(isInCart)
+            .accessibilityHidden(!isInCart)
+            .accessibilityIdentifier("menuItem.stepper.\(itemID)")
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 30, alignment: .center)
     }
 }
 

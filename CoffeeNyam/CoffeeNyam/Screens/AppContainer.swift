@@ -20,6 +20,7 @@ final class AppContainer {
 
     let coordinator: Coordinator
 
+    let rootViewModel: RootViewModel
     let registrationViewModel: RegistrationViewModel
     let menuViewModel: MenuViewModel
     let cartViewModel: CartViewModel
@@ -35,6 +36,23 @@ final class AppContainer {
         let locationService = LocationService()
         let coordinator = Coordinator()
         let appSessionStore = AppSessionStore()
+        let registrationViewModel = RegistrationViewModel(
+            networkService: networkService,
+            tokenViewModel: tokenViewModel
+        )
+        let menuViewModel = MenuViewModel(networkService: networkService)
+        let cartViewModel = CartViewModel(networkService: networkService, paymentService: paymentWebSocketService)
+        let profileViewModel = ProfileViewModel(networkService: networkService)
+
+        AppLaunchConfiguration.setMockTockenForUITests(tokenViewModel: tokenViewModel, appSessionStore: appSessionStore)
+
+        let rootViewModel = RootViewModel(
+            appSessionStore: appSessionStore,
+            tokenViewModel: tokenViewModel,
+            coordinator: coordinator,
+            cartViewModel: cartViewModel,
+            menuViewModel: menuViewModel
+        )
 
         tokenViewModel.networkService = networkService
 
@@ -48,12 +66,10 @@ final class AppContainer {
         self.coordinator = coordinator
         self.appSessionStore = appSessionStore
 
-        self.registrationViewModel = RegistrationViewModel(
-            networkService: networkService,
-            tokenViewModel: tokenViewModel
-        )
-        self.menuViewModel = MenuViewModel(networkService: networkService)
-        self.cartViewModel = CartViewModel(networkService: networkService, paymentService: paymentWebSocketService)
-        self.profileViewModel = ProfileViewModel(networkService: networkService)
+        self.rootViewModel = rootViewModel
+        self.registrationViewModel = registrationViewModel
+        self.menuViewModel = menuViewModel
+        self.cartViewModel = cartViewModel
+        self.profileViewModel = profileViewModel
     }
 }

@@ -48,6 +48,7 @@ public struct RegistrationCodeView: View {
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("registrationCode.closeButton")
                 }
                 .padding(.top, 10)
                 .padding(.horizontal, 12)
@@ -102,6 +103,7 @@ public struct RegistrationCodeView: View {
                 }
                 .disabled(secondsRemaining > 0)
                 .opacity(secondsRemaining > 0 ? 0.6 : 1.0)
+                .accessibilityIdentifier("registrationCode.resendButton")
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
@@ -187,6 +189,7 @@ public struct RegistrationCodeView: View {
         .opacity(0.01)
         .allowsHitTesting(false)
         .disabled(isLoading)
+        .accessibilityIdentifier("registrationCode.codeTextField")
     }
 }
 

@@ -56,6 +56,7 @@ struct RegistrationView: View {
             }
             .disabled(!isValid)
             .opacity(isValid ? 1.0 : 0.6)
+            .accessibilityIdentifier("registration.sendCodeButton")
             
             VStack(spacing: 2) {
                 Text("Отправляя код, вы соглашаетесь")
@@ -91,6 +92,10 @@ struct RegistrationView: View {
                 phone = formatted
             }
         }
+        .onAppear {
+            // MARK: UITest
+            phone = AppLaunchConfiguration.prefilledPhoneNumber ?? ""
+        }
     }
     
     private var phoneField: some View {
@@ -107,5 +112,6 @@ struct RegistrationView: View {
                     .stroke(Color.black.opacity(0.10), lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.10), radius: 6, x: 0, y: 2)
+            .accessibilityIdentifier("registration.phoneTextField")
     }
 }

@@ -32,15 +32,18 @@ struct DeliveryPickupSwitcher: View {
                     segmentButton(title: "Самовывоз", isSelected: mode == .pickup) {
                         withAnimation(.easeInOut(duration: 0.18)) { mode = .pickup }
                     }
+                    .accessibilityIdentifier("cartDetails.pickupSegment")
                     
                     segmentButton(title: "Доставка", isSelected: mode == .delivery) {
                         withAnimation(.easeInOut(duration: 0.18)) { mode = .delivery }
                     }
+                    .accessibilityIdentifier("cartDetails.deliverySegment")
                 }
                 .padding(.horizontal, inset)
             }
         }
         .frame(height: height)
+        .accessibilityIdentifier("cartDetails.deliveryPickupSwitcher")
     }
 
     private func segmentButton(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
@@ -54,4 +57,3 @@ struct DeliveryPickupSwitcher: View {
         .buttonStyle(.plain)
     }
 }
-

@@ -21,6 +21,7 @@ struct CoffeeNyamApp: App {
                 locationService: container.locationService,
                 appSessionStore: container.appSessionStore,
                 coordinator: container.coordinator,
+                rootViewModel: container.rootViewModel,
                 registrationViewModel: container.registrationViewModel,
                 menuViewModel: container.menuViewModel,
                 cartViewModel: container.cartViewModel,

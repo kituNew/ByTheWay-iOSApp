@@ -285,5 +285,5 @@ private final class TokenViewModelMock: TokenViewModelProtocol {
         savedToken = nil
     }
 
-    func refreshToken() { }
+    func refreshToken(falture: (() -> Void)?) { }
 }

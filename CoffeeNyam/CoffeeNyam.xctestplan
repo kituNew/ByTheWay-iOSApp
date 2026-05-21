@@ -18,13 +18,6 @@
   "testTargets" : [
     {
       "parallelizable" : false,
-      "skippedTests" : {
-        "suites" : [
-          {
-            "name" : "CoffeeNyamTests"
-          }
-        ]
-      },
       "target" : {
         "containerPath" : "container:CoffeeNyam.xcodeproj",
         "identifier" : "3110919A2F97BB000039E0AF",
@@ -32,8 +25,6 @@
       }
     },
     {
-      "enabled" : false,
-      "parallelizable" : true,
       "target" : {
         "containerPath" : "container:CoffeeNyam.xcodeproj",
         "identifier" : "311091A72F97BB370039E0AF",

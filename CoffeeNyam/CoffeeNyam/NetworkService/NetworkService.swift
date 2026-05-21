@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftUI
-import CryptoKit
 
 final class NetworkService: NetworkServiceProtocol {
     private let session: URLSession

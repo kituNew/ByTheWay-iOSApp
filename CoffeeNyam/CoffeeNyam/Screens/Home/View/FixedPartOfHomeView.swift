@@ -26,6 +26,7 @@ struct FixedPartOfHomeView: View {
                 coordinator.push(.profile)
             }
             .disabled(isDisactiveMenu)
+            .accessibilityIdentifier("home.profileButton")
             .padding(.trailing, 16)
         }
     }

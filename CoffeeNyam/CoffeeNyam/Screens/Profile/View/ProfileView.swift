@@ -100,6 +100,7 @@ struct ProfileView: View {
 //                        withAnimation { isOrders = true }
                     }
                 )
+                .accessibilityIdentifier("profile.historyButton")
                 
                 ProfileMenuButton(
                     icon: "message",
@@ -110,6 +111,7 @@ struct ProfileView: View {
                         openURL(url)
                     }
                 )
+                .accessibilityIdentifier("profile.supportButton")
                 
                 ProfileMenuButton(
                     icon: "rectangle.portrait.and.arrow.right",
@@ -117,6 +119,7 @@ struct ProfileView: View {
                     cardColor: cardColor,
                     action: viewModel.logout
                 )
+                .accessibilityIdentifier("profile.logoutButton")
                 
                 Button("Удалить аккаунт") {
                     viewModel.deliteAccount()

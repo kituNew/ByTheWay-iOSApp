@@ -8,22 +8,22 @@
 import Foundation
 
 final class PaymentWebSocketService: PaymentWebSocketServiceProtocol {
-    private let webSocketService: WebSocketService
+    private let webSocketService: WebSocketServiceProtocol
     private let decoder = JSONDecoder()
     
-    init(webSocketService: WebSocketService) {
+    init(webSocketService: WebSocketServiceProtocol) {
         self.webSocketService = webSocketService
     }
     
     func waitPaymentResult(
         socketURL: URL,
-        orderId: UUID,
-        complitionPay: @escaping (Result<UUID, Error>) -> Void
+        order: Order,
+        complitionPay: @escaping (Result<Order, Error>) -> Void
     ) {
         Task {
             await waitPaymentResult(
                 socketURL: socketURL,
-                orderId: orderId,
+                order: order,
                 complitionPay: complitionPay
             )
         }
@@ -31,75 +31,64 @@ final class PaymentWebSocketService: PaymentWebSocketServiceProtocol {
     
     private func waitPaymentResult(
         socketURL: URL,
-        orderId: UUID,
-        complitionPay: @escaping (Result<UUID, Error>) -> Void
+        order: Order,
+        complitionPay: @escaping (Result<Order, Error>) -> Void
     ) async {
         webSocketService.connect(to: socketURL)
         
-        let timeoutTask = Task {
-            try await Task.sleep(nanoseconds: 5 * 60 * 1_000_000_000)
-            throw WebSocketServiceError.timeout
-        }
-        
-        let receiveTask = Task {
-            while !Task.isCancelled {
-                let text = try await webSocketService.receive()
-                
-                guard let data = text.data(using: .utf8) else {
-                    continue
-                }
-                
-                guard let response = try? decoder.decode(PaymentSocketResponse.self, from: data) else {
-                    continue
-                }
-                
-                if response.isSuccess {
-                    return true
-                }
-                
-                if response.isFailure {
-                    throw WebSocketServiceError.failedPayment
-                }
-            }
-            
-            throw WebSocketServiceError.socketClosed
-        }
-        
         do {
-            let result = try await withThrowingTaskGroup(of: Bool.self) { group in
-                group.addTask {
-                    try await receiveTask.value
+            let isSuccess = try await withThrowingTaskGroup(of: Bool.self) { group in
+                group.addTask { [webSocketService, decoder] in
+                    while !Task.isCancelled {
+                        let text = try await webSocketService.receive()
+                        
+                        guard let data = text.data(using: .utf8) else {
+                            continue
+                        }
+                        
+                        guard let response = try? decoder.decode(PaymentSocketResponse.self, from: data) else {
+                            continue
+                        }
+                        
+                        if response.isSuccess {
+                            return true
+                        }
+                        
+                        if response.isFailure {
+                            throw WebSocketServiceError.failedPayment
+                        }
+                    }
+                    
+                    throw WebSocketServiceError.socketClosed
                 }
                 
                 group.addTask {
-                    _ = try await timeoutTask.value
-                    return false
+                    try await Task.sleep(nanoseconds: 5 * 60 * 1_000_000_000)
+                    throw WebSocketServiceError.timeout
                 }
                 
-                guard let firstResult = try await group.next() else {
+                guard let result = try await group.next() else {
                     throw WebSocketServiceError.socketClosed
                 }
                 
                 group.cancelAll()
-                return firstResult
+                return result
             }
             
             webSocketService.disconnect()
             
             await MainActor.run {
-                if result {
-                    complitionPay(.success(orderId))
+                if isSuccess {
+                    complitionPay(.success(order))
                 } else {
                     complitionPay(.failure(CancellationError()))
                 }
             }
         } catch {
-            receiveTask.cancel()
-            timeoutTask.cancel()
             webSocketService.disconnect()
             
             await MainActor.run {
-                complitionPay(.failure(CancellationError()))
+                complitionPay(.failure(error))
             }
         }
     }

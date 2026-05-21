@@ -8,7 +8,7 @@
 import Foundation
 import Combine
 import CoreLocation
-import SwiftUICore
+import SwiftUI
 
 class CartViewModel: ObservableObject {
     @Published var items = OrderedMap<MenuItem, Int>()
@@ -38,16 +38,19 @@ class CartViewModel: ObservableObject {
         }
     }
     
-    func makeOrder(id: UUID = UUID()) -> Order {
+    func makeOrder(id: UUID = UUID()) throws -> Order {
+        guard let orderAddress = (mode == .delivery ? nearestAddress ?? address : address) ?? addresses.first else {
+            throw CancellationError()
+        }
         let newDate = Calendar.current.date(byAdding: .minute, value: timeToCook, to: Date()) ?? Date()
-        let order = Order(id: id, cart: items, cutlery: cutlery, address: (mode == .delivery ? nearestAddress ?? address : address) ?? addresses[0], deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
+        let order = Order(id: id, cart: items, cutlery: cutlery, address: orderAddress, deliveryAdress: mode == .delivery ? deliveryAddress : nil, comment: comment, timeToGetOrder: timeToGetOrder ?? newDate, timeToMakeOrder: Date())
         return order
     }
     
     func resetInformation() {
         items.removeAll()
         cutlery = 1
-        address = nearestAddress ?? addresses[0]
+        address = nearestAddress ?? addresses.first
         deliveryAddress = ""
         comment = ""
         timeToGetOrder = Date()
@@ -95,6 +98,11 @@ class CartViewModel: ObservableObject {
     }
     
     func loadAddress(userLocation: CLLocation?, falture: @escaping () -> Void) {
+        guard !AppLaunchConfiguration.shouldUseMockMenu else {
+            loadMockAddress(userLocation: userLocation, falture: falture)
+            return
+        }
+        
         Task {
             do {
                 let addressesDto: [AddressDTO] = try await networkService.request(
@@ -122,7 +130,7 @@ class CartViewModel: ObservableObject {
         }
     }
     
-    func loadMockAddress(userLocation: CLLocation?, falture: @escaping () -> Void) {
+    func loadMockAddress(userLocation: CLLocation? = CLLocation(latitude: 56.752222, longitude: 37.615556), falture: @escaping () -> Void = {}) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self else { return }
             self.addresses = [
@@ -142,13 +150,13 @@ class CartViewModel: ObservableObject {
         }
     }
     
-    func pay(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<UUID, Error>) -> Void) {
+    func pay(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<Order, Error>) -> Void) {
         sendOrder { [weak self] in
             switch $0 {
-            case .success(let (url, id)):
+            case .success(let (url, order)):
                 openURL(url)
-                if let socketURL = URL(string: (APIRoutes().socketURLString + APIRoutes().supscribeToStatusOfPay).replacingOccurrences(of: "<orderId>", with: id.uuidString)) {
-                    self?.paymentService.waitPaymentResult(socketURL: socketURL, orderId: id, complitionPay: complitionPay)
+                if let socketURL = URL(string: (APIRoutes().socketURLString + APIRoutes().supscribeToStatusOfPay).replacingOccurrences(of: "<orderId>", with: order.id.uuidString)) {
+                    self?.paymentService.waitPaymentResult(socketURL: socketURL, order: order, complitionPay: complitionPay)
                 } else {
                     complitionPay(.failure(CancellationError()))
                 }
@@ -158,16 +166,16 @@ class CartViewModel: ObservableObject {
         }
     }
     
-    func sendOrder(complitionSend: @escaping (Result<(URL, UUID), Error>) -> Void) {
+    func sendOrder(complitionSend: @escaping (Result<(URL, Order), Error>) -> Void) {
         Task {
             do {
                 let sendResponse: OrderDTO = try await networkService.request(
                     endpoint: OrderEndpoint(),
-                    requestDTO: OrderRequest(order: makeOrder())
+                    requestDTO: OrderRequest(order: try makeOrder())
                 )
                 
-                if let url = URL(string: sendResponse.url), let id = UUID(uuidString: sendResponse.id) {
-                    complitionSend(.success((url, id)))
+                if let url = URL(string: sendResponse.url), let id = UUID(uuidString: sendResponse.id), let order = try? makeOrder(id: id) {
+                    complitionSend(.success((url, order)))
                 } else {
                     complitionSend(.failure(CancellationError()))
                 }
@@ -178,9 +186,17 @@ class CartViewModel: ObservableObject {
     }
     
     
-    func payMock(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<UUID, Error>) -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            complitionPay(.success(UUID()))
+    func payMock(openURL: @escaping (URL) -> Void, complitionPay: @escaping (Result<Order, Error>) -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self else {
+                complitionPay(.failure(CancellationError()))
+                return
+            }
+            do {
+                complitionPay(.success(try self.makeOrder()))
+            } catch {
+                complitionPay(.failure(error))
+            }
         }
     }
 }

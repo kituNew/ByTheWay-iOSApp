@@ -67,5 +67,8 @@ struct CartIcon: View {
         .disabled(count <= 0)
         .opacity(count <= 0 ? 0.55 : 1)
         .animation(.easeInOut(duration: 0.15), value: count)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("cart.floatingButton")
     }
 }
